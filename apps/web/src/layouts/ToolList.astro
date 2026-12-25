@@ -8,8 +8,13 @@ interface Props {
 const { tools } = Astro.props;
 ---
 
-<ul>
+<ul class="grid gap-x-8 border-t-2 border-primary md:grid-cols-2">
 	{tools.map((tool) => (
-		<li><a href={`/tools/${tool.id}/`}>{tool.data.title}</a></li>
+		<li class="border-b border-border">
+			<a href={`/tools/${tool.id}/`} class="block py-3 transition-colors duration-150 hover:bg-secondary md:px-4">
+				<span class="block leading-snug font-medium text-primary">{tool.data.heading}</span>
+				<span class="block text-base leading-snug text-muted-foreground">{tool.data.summary}</span>
+			</a>
+		</li>
 	))}
 </ul>

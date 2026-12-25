@@ -1,0 +1,30 @@
+---
+import { getCollection } from "astro:content";
+import SearchBox from "./SearchBox.astro";
+
+// ponytail: every page carries the whole tool list (about 3 KB gzipped at 60 tools); fetch it on focus if that hurts
+const tools = await getCollection("tools");
+---
+
+<div data-finder class="group relative ml-auto min-w-0 flex-1 md:max-w-[400px]">
+	<SearchBox label="Find a tool" />
+	{/* tabindex keeps focus inside while a result is being pressed, so the list does not close first. */}
+	<div tabindex="-1" class="absolute top-13 right-0 z-10 hidden w-[calc(100vw-48px)] overflow-clip rounded-md border border-border bg-background shadow-[0_8px_24px_rgb(38_23_27/0.14)] outline-none md:w-full group-focus-within:group-data-searching:block">
+		<p role="status" class="px-4 pt-3 pb-1 text-base text-muted-foreground"></p>
+		<ul data-list>
+			{tools.map(({ id, data }) => (
+				<li hidden data-name={data.heading} data-words={[data.problem, data.summary, data.title, ...data.seo.keywords].join(" ")}>
+					<a href={`/tools/${id}/`} class="block px-4 py-3 -outline-offset-3 hover:bg-secondary">
+						<span class="block leading-snug font-medium text-primary">{data.heading}</span>
+						<span class="block text-base leading-snug text-muted-foreground">{data.summary}</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</div>
+</div>
+
+<script>
+	import { finder } from "../finder";
+	for (const root of document.querySelectorAll<HTMLElement>("[data-finder]")) finder(root);
+</script>

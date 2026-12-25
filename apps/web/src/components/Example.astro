@@ -1,0 +1,36 @@
+---
+interface Props {
+	before: string[][];
+	after: string[][];
+}
+
+const { before, after } = Astro.props;
+const values = (table: string[][]) => new Set(table.slice(1).flat());
+// Yellow marks what the tool added or changed; a line goes through what it removed.
+const tables = [
+	{
+		caption: "Before",
+		table: before,
+		other: values(after),
+		mark: "text-muted-foreground line-through",
+	},
+	{ caption: "After", table: after, other: values(before), mark: "bg-match" },
+];
+---
+
+{tables.map(({ caption, table: [head = [], ...rows], other, mark }, i) => (
+	<>
+		{i === 1 && <div class="stitch-down ml-6 h-4 border-l-3 border-dashed border-primary lg:h-7" aria-hidden="true"></div>}
+		<table class="w-full border-collapse bg-background text-base tabular-nums">
+			<caption class="pb-1 text-left text-muted-foreground">{caption}</caption>
+			<thead>
+				<tr>{head.map((cell) => <th scope="col" class="h-9.5 border border-border px-2 py-1.5 text-left leading-snug font-medium lg:px-3">{cell}</th>)}</tr>
+			</thead>
+			<tbody>
+				{rows.map((row) => (
+					<tr>{row.map((cell, c) => <td class:list={["h-9.5 border border-border px-2 py-1.5 leading-snug lg:px-3", c === 0 && row.length > 1 && "whitespace-nowrap", !other.has(cell) && mark]}>{cell}</td>)}</tr>
+				))}
+			</tbody>
+		</table>
+	</>
+))}

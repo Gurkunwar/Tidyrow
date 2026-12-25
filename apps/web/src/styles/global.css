@@ -1,33 +1,186 @@
+@import "tailwindcss";
+
+/* An open account book: red cloth cover, white thread, white pages.
+   Red acts, yellow marks a match, a double red line shows where the second file begins. */
 :root {
-	color-scheme: light dark;
-	font-family: system-ui, sans-serif;
-	line-height: 1.6;
+	color-scheme: light;
+
+	--cloth-deep: #7a1024;
+	--fold: #5c0a1a;
+	--weave: rgb(255 255 255 / 0.05);
+	--match: #fff0bd;
+	--match-strong: #ffdc75;
+
+	--background: #fff;
+	--foreground: #26171b;
+	--primary: #97182f;
+	--primary-foreground: #fff;
+	--secondary: #fbf1f3;
+	--secondary-foreground: #26171b;
+	--muted: #fbf1f3;
+	--muted-foreground: #67545a;
+	--accent: #fbf1f3;
+	--accent-foreground: #26171b;
+	--card: #fff;
+	--card-foreground: #26171b;
+	--border: #e3d7da;
+	--input: #67545a;
+	--ring: #26171b;
+	--radius: 0.5rem;
 }
 
-body {
-	max-width: 44rem;
-	margin: 0 auto;
-	padding: 1rem;
+@theme inline {
+	--color-cloth-deep: var(--cloth-deep);
+	--color-fold: var(--fold);
+	--color-match: var(--match);
+	--color-match-strong: var(--match-strong);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--radius-md: var(--radius);
+	--radius-lg: var(--radius);
+	--font-sans: "Hind", system-ui, sans-serif;
+	--font-display: "Khand", "Hind", system-ui, sans-serif;
 }
 
-header,
-footer {
-	padding-block: 1rem;
+@layer base {
+	html,
+	body {
+		overflow-x: clip;
+	}
+
+	/* Pages fade into each other instead of flashing white. */
+	@view-transition {
+		navigation: auto;
+	}
+
+	body {
+		@apply bg-background font-sans text-lg text-foreground;
+	}
+
+	h1,
+	h2 {
+		@apply min-w-0 font-display font-semibold text-balance wrap-break-word;
+	}
+
+	h1 {
+		@apply text-[clamp(3rem,6vw,4.75rem)] leading-[0.92] tracking-[-0.01em];
+	}
+
+	h2 {
+		@apply text-[1.75rem] leading-[1.1] md:text-[2rem];
+	}
+
+	:focus-visible {
+		outline: 3px solid var(--ring);
+		outline-offset: 3px;
+	}
+
+	::-webkit-search-cancel-button {
+		appearance: none;
+	}
+
+	summary::marker {
+		color: var(--primary);
+	}
 }
 
-header a {
-	font-weight: 700;
+@layer components {
+	.cloth {
+		background:
+			repeating-linear-gradient(0deg, var(--weave) 0 1px, transparent 1px 3px),
+			repeating-linear-gradient(90deg, var(--weave) 0 1px, transparent 1px 3px),
+			linear-gradient(
+				90deg,
+				var(--cloth-deep),
+				var(--primary) 30%,
+				var(--primary) 78%,
+				var(--fold)
+			);
+	}
+
+	.stitch-draw {
+		fill: none;
+		stroke: white;
+		stroke-width: 6;
+		stroke-dasharray: 1;
+	}
 }
 
-h1,
-h2,
-h3 {
-	line-height: 1.25;
+@layer utilities {
+	/* `th`/`td` make this stronger than the grey cell borders. */
+	th.second-file,
+	td.second-file {
+		border-left: 4px double var(--primary);
+	}
 }
 
-.tool {
-	padding: 2rem 1rem;
-	border: 2px dashed GrayText;
-	border-radius: 0.5rem;
-	text-align: center;
+@media (prefers-reduced-motion: no-preference) {
+	.enter {
+		animation: enter 240ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	/* Fade only: the stitch measures the sheets as they arrive, so they must not move. */
+	.appear {
+		animation: appear 240ms;
+	}
+
+	.stitch-draw {
+		animation: draw 600ms 120ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+	}
+
+	.stitch-end {
+		animation: appear 160ms 640ms backwards;
+	}
+
+	.stitch-down {
+		transform-origin: top;
+		animation: unroll 400ms 120ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+}
+
+@keyframes enter {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+@keyframes draw {
+	from {
+		stroke-dashoffset: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+
+@keyframes unroll {
+	from {
+		transform: scaleY(0);
+	}
 }

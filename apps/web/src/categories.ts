@@ -7,9 +7,9 @@ export const categories = {
 		name: "Cleaning",
 		intro: "Fix duplicates, phone numbers, dates and messy text.",
 	},
-	india: {
-		name: "India",
-		intro: "Bank statements, GSTIN, PIN codes, lakh and crore.",
+	money: {
+		name: "Money and tax",
+		intro: "Bank statements, tax numbers and amounts in words.",
 	},
 	understand: {
 		name: "Understand",

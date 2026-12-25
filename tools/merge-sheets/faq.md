@@ -4,8 +4,8 @@ No. The merge will run inside your browser, so your files stay on your device.
 
 ### Do I need to know VLOOKUP?
 
-No. You will pick the column both sheets share, such as a phone number or an invoice number, and the
-tool will match the rows.
+No. The tool will find the column both sheets share, such as a phone number or an invoice number, and
+match the rows. If it picks the wrong one, you will choose another heading.
 
 ### Which file types will work?
 

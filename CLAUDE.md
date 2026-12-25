@@ -77,12 +77,47 @@ infra/            Terraform (VM, Cloudflare DNS, R2, Pages)
 5. **Scope is fixed, dates move.** A milestone starts only when the previous exit check passes.
 6. Support Indian formats everywhere: DD/MM dates, lakh/crore, Indian commas, +91 phones, GSTIN, PIN.
 
+## UI design workflow
+
+For every UI task, use these tools in this order, and list which ones you used at the end:
+
+1. **Astryx**: look at how its templates lay out a similar page. Reference only; do not import
+   `@astryxdesign` packages.
+2. **Hallmark**: design every new page. For existing pages, only audit unless I ask for a redesign.
+3. **Hairline UI**: look here first for components. Free components only.
+4. **21st.dev**: only when Hairline UI has nothing suitable. The free plan allows 2 downloads a day,
+   so search first and pick one.
+5. **unslop**: final clean-up on every finished screen.
+
+Small fixes, such as a label or a spacing bug, need only step 5.
+
+Rules:
+
+- The experience must be seamless, fast, interesting, intriguing and smooth to use, not only good
+  to look at.
+- One component system: shadcn/ui, Tailwind CSS v4 and React 19 inside Astro islands.
+- If the tools disagree: CLAUDE.md wins, then design.md, then Hallmark, then unslop.
+- Never use a paid feature, Pro component or paid image service without asking me.
+- Tool pages load no third-party fonts, images or scripts. Self-host everything.
+- Static HTML by default; hydrate only the interactive panel.
+- Before finishing, check 360 px width, keyboard use, visible focus and contrast, then take a
+  screenshot and look at it.
+- If a tool is unavailable, tell me. Never skip it silently.
+
 ## Tool manifest (`tools/<slug>/tool.json`)
 
 ```json
 {
 	"id": "merge-sheets",
 	"title": "Merge two sheets on a common column",
+	"heading": "Merge two sheets",
+	"lead": "Add both files. We find the column they share and join the rows, no VLOOKUP needed.",
+	"problem": "Two lists don’t match up",
+	"summary": "Join two files on the column they share",
+	"example": {
+		"before": [["Order", "Customer code"], ["INV-2041", "C-104"]],
+		"after": [["…"]]
+	},
 	"category": "files",
 	"users": ["small-business", "accountant"],
 	"inputs": [

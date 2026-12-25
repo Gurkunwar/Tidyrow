@@ -6,20 +6,54 @@ import ToolList from "../../layouts/ToolList.astro";
 
 export async function getStaticPaths() {
 	const tools = await getCollection("tools");
-	return categoryIds
+	const pages = categoryIds
 		.map((slug) => ({
-			params: { slug },
-			props: { slug, tools: tools.filter((t) => t.data.category === slug) },
+			slug,
+			tools: tools.filter((t) => t.data.category === slug),
 		}))
-		.filter((page) => page.props.tools.length > 0);
+		.filter((page) => page.tools.length > 0);
+	const tabs = pages.map((page) => ({
+		slug: page.slug,
+		count: page.tools.length,
+	}));
+	return pages.map(({ slug, tools }) => ({
+		params: { slug },
+		props: { slug, tools, tabs },
+	}));
 }
 
-const { slug, tools } = Astro.props;
+const { slug, tools, tabs } = Astro.props;
 const { name, intro } = categories[slug];
 ---
 
 <Base title={`${name} tools | Tidyrow`} description={`${intro} Free, inside your browser.`}>
-	<h1>{name} tools</h1>
-	<p>{intro}</p>
-	<ToolList tools={tools} />
+	<div class:list={["grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6", tabs.length > 1 && "lg:grid-cols-[200px_minmax(0,1fr)]"]}>
+		{tabs.length > 1 && (
+			/* Index tabs cut from the red cover; a scrolling row on small screens. */
+			<nav aria-label="Kinds of tools" class="flex min-w-0 gap-1 max-lg:-mx-4 max-lg:overflow-x-auto max-lg:px-4 max-lg:py-1 lg:-ml-10 lg:flex-col">
+				{tabs.map((tab) => (
+					<a
+						href={`/category/${tab.slug}/`}
+						aria-current={tab.slug === slug ? "page" : undefined}
+						class="relative flex min-h-12 shrink-0 items-center justify-between gap-3 rounded-md px-4 font-medium transition-colors duration-150 not-aria-[current]:hover:bg-secondary aria-[current]:bg-primary aria-[current]:text-primary-foreground lg:rounded-l-none lg:pl-5"
+					>
+						{categories[tab.slug].name}
+						<span class="text-base font-normal tabular-nums">{tab.count}<span class="sr-only"> tools</span></span>
+					</a>
+				))}
+			</nav>
+		)}
+		<div class="min-w-0">
+			<h1>{name}</h1>
+			<p class="mt-3 mb-6 max-w-[52ch] text-xl text-muted-foreground">{intro}</p>
+			<ToolList tools={tools} />
+		</div>
+	</div>
 </Base>
+
+<script>
+	// On small screens the row of tabs scrolls, so bring the current one into view.
+	document
+		.querySelector("main [aria-current=page]")
+		?.scrollIntoView({ inline: "center", block: "nearest" });
+</script>

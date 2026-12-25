@@ -6,6 +6,9 @@ import { categoryIds } from "./categories";
 const base = "../../tools";
 const folder = (entry: string) => entry.split("/")[0];
 
+/** A small table for the home page: headings first, then up to 3 rows. */
+const example = z.array(z.array(z.string()).min(1).max(3)).min(2).max(4);
+
 const tools = defineCollection({
 	loader: glob({
 		base,
@@ -23,6 +26,13 @@ const tools = defineCollection({
 	// ponytail: basic shape only; TR-88 adds the full manifest schema (inputs, params, op options)
 	schema: z.object({
 		title: z.string().min(1),
+		/** Short page heading and one-line promise; `title` stays the search title. */
+		heading: z.string().min(1),
+		lead: z.string().min(1),
+		/** For lists and search: the problem in the visitor's words, and one plain line. */
+		problem: z.string().min(1),
+		summary: z.string().min(1).max(60),
+		example: z.object({ before: example, after: example }).optional(),
 		category: z.enum(categoryIds),
 		steps: z.array(z.looseObject({ op: z.string() })).min(1),
 		tier: z.enum(["free", "paid"]),
