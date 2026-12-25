@@ -1,0 +1,27 @@
+---
+import "../styles/global.css";
+
+interface Props {
+	title: string;
+	description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-IN">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+		<!-- Remove when the first tools work (M1). -->
+		<meta name="robots" content="noindex" />
+	</head>
+	<body>
+		<header><a href="/">Tidyrow</a></header>
+		<main><slot /></main>
+		<footer>Your files never leave your device.</footer>
+	</body>
+</html>

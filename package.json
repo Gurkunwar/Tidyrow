@@ -5,6 +5,8 @@
 	"main": "index.js",
 	"scripts": {
 		"test": "echo \"Error: no test specified\" && exit 1",
+		"dev": "pnpm --filter @tidyrow/web dev",
+		"build": "pnpm --filter @tidyrow/web build",
 		"check": "biome check .",
 		"fix": "biome check --write ."
 	},

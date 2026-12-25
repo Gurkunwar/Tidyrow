@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import { categories, categoryIds } from "../categories";
+import Base from "../layouts/Base.astro";
+import ToolList from "../layouts/ToolList.astro";
+
+const tools = await getCollection("tools");
+const groups = categoryIds
+	.map((id) => ({ id, tools: tools.filter((t) => t.data.category === id) }))
+	.filter((group) => group.tools.length > 0);
+---
+
+<Base
+	title="Tidyrow: small tools for messy spreadsheets"
+	description="Free tools that fix everyday spreadsheet problems inside your browser. Your files are never uploaded."
+>
+	<h1>Small tools for messy spreadsheets</h1>
+	<p>Each tool fixes one everyday problem inside your browser. Your files are never uploaded.</p>
+	{groups.map((group) => (
+		<section>
+			<h2><a href={`/category/${group.id}/`}>{categories[group.id].name}</a></h2>
+			<ToolList tools={group.tools} />
+		</section>
+	))}
+</Base>

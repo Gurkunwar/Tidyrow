@@ -1,0 +1,15 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+	tools: CollectionEntry<"tools">[];
+}
+
+const { tools } = Astro.props;
+---
+
+<ul>
+	{tools.map((tool) => (
+		<li><a href={`/tools/${tool.id}/`}>{tool.data.title}</a></li>
+	))}
+</ul>

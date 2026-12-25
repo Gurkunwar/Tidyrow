@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import { categories, categoryIds } from "../../categories";
+import Base from "../../layouts/Base.astro";
+import ToolList from "../../layouts/ToolList.astro";
+
+export async function getStaticPaths() {
+	const tools = await getCollection("tools");
+	return categoryIds
+		.map((slug) => ({
+			params: { slug },
+			props: { slug, tools: tools.filter((t) => t.data.category === slug) },
+		}))
+		.filter((page) => page.props.tools.length > 0);
+}
+
+const { slug, tools } = Astro.props;
+const { name, intro } = categories[slug];
+---
+
+<Base title={`${name} tools | Tidyrow`} description={`${intro} Free, inside your browser.`}>
+	<h1>{name} tools</h1>
+	<p>{intro}</p>
+	<ToolList tools={tools} />
+</Base>
