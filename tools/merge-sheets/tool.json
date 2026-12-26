@@ -2,7 +2,7 @@
 	"id": "merge-sheets",
 	"title": "Merge two sheets on a common column",
 	"heading": "Merge two sheets",
-	"lead": "Add both files. We find the column they share and join the rows, no VLOOKUP needed.",
+	"lead": "Two files in, one sheet out. We match up the rows for you, no VLOOKUP needed.",
 	"problem": "Two lists don’t match up",
 	"summary": "Join two files on the column they share",
 	"icon": "m8 6 4-4 4 4M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22M20 22l-5-5",

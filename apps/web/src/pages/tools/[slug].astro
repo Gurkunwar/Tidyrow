@@ -40,13 +40,13 @@ if (questions.length === 0)
 	title={`${title} | Unscuff`}
 	description={`${title}, inside your browser. Your files are never uploaded.`}
 >
-	<div class="grid justify-items-start gap-3">
+	<div class="grid justify-items-center gap-3 text-center">
 		<a href={`/category/${category}/`} class="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:hidden">{categories[category].name}</a>
 		<h1>{heading}</h1>
-		<p class="lead">{lead}</p>
-		<p class="mt-1 flex items-center gap-2 text-sm font-medium text-green">
+		<p class="lead text-balance">{lead}</p>
+		<p class="flex items-center gap-2 text-sm font-medium text-green">
 			<svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
-			Your files stay on this device. Nothing is uploaded.
+			Runs in your browser, nothing is uploaded
 		</p>
 	</div>
 	{tool.id === "merge-sheets" ? <MergeSheets client:load /> : <p>This tool is coming soon.</p>}

@@ -135,6 +135,43 @@
 		@apply relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors duration-150 hover:border-input has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground;
 	}
 
+	/* A small square behind an icon. */
+	.icon-tile {
+		@apply inline-flex size-11 shrink-0 items-center justify-center rounded-md bg-match text-green;
+	}
+
+	/* A few choices side by side, with one thumb that slides between them. Up to three. */
+	.segments {
+		@apply relative grid auto-cols-fr grid-flow-col rounded-md bg-secondary p-1;
+	}
+	.segments::before {
+		content: "";
+		grid-area: 1 / 1;
+		@apply rounded-sm bg-card shadow-card;
+	}
+	.segments:has(label:nth-of-type(2) :checked)::before {
+		transform: translateX(100%);
+	}
+	.segments:has(label:nth-of-type(3) :checked)::before {
+		transform: translateX(200%);
+	}
+	.segments label {
+		grid-row: 1;
+		@apply relative flex min-h-11 cursor-pointer items-center justify-center rounded-sm px-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:text-foreground has-checked:text-foreground has-focus-visible:outline-3 has-focus-visible:outline-ring sm:px-5;
+	}
+	.segments label:nth-of-type(1) {
+		grid-column: 1;
+	}
+	.segments label:nth-of-type(2) {
+		grid-column: 2;
+	}
+	.segments label:nth-of-type(3) {
+		grid-column: 3;
+	}
+	.segments input {
+		@apply absolute inset-0 cursor-pointer appearance-none outline-none;
+	}
+
 	/* The green stage is ruled like an empty sheet. */
 	.stage {
 		background:
@@ -175,23 +212,23 @@
 		animation: enter 240ms cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
-	/* Fade only: the join line measures the sheets as they arrive, so they must not move. */
-	.appear {
-		animation: appear 240ms;
+	.arrive {
+		animation: arrive 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+	}
+
+	.segments::before {
+		transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+	}
+
+	/* Boxes that change shape on the same page, and the header between pages. */
+	::view-transition-group(*) {
+		animation-duration: 320ms;
+		animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
 	.join-draw {
 		stroke-dasharray: 1;
-		animation: draw 600ms 120ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
-	}
-
-	.join-end {
-		animation: appear 160ms 640ms backwards;
-	}
-
-	.join-down {
-		transform-origin: top;
-		animation: unroll 400ms 120ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+		animation: draw 480ms 120ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
 	}
 }
 
@@ -229,14 +266,9 @@
 	}
 }
 
-@keyframes appear {
+@keyframes arrive {
 	from {
 		opacity: 0;
-	}
-}
-
-@keyframes unroll {
-	from {
-		transform: scaleY(0);
+		transform: translateY(14px);
 	}
 }

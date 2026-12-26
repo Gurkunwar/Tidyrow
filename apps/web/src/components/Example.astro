@@ -32,15 +32,14 @@ const tables = [
 ---
 
 <div class="wipe grid min-w-0 content-start gap-3">
-	<fieldset class="flex justify-self-start rounded-md bg-secondary p-1">
-		<legend class="sr-only">Show the sheet before or after</legend>
+	<div role="radiogroup" aria-label="Show the sheet before or after" class="segments justify-self-start">
 		{["before", "after"].map((value) => (
-			<label class="relative flex min-h-11 cursor-pointer items-center rounded-sm px-5 text-sm font-medium text-muted-foreground capitalize transition-colors duration-150 hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-card has-focus-visible:outline-3 has-focus-visible:outline-ring">
-				<input type="radio" name={`show-${id}`} value={value} checked={value === "after"} class="absolute inset-0 cursor-pointer appearance-none outline-none" />
+			<label class="capitalize">
+				<input type="radio" name={`show-${id}`} value={value} checked={value === "after"} />
 				{value}
 			</label>
 		))}
-	</fieldset>
+	</div>
 	<div class="relative grid min-w-0 overflow-clip rounded-md border border-border bg-card">
 		{tables.map(({ caption, table: [head, ...rows], other, mark, layer }) => (
 			<div class:list={["min-w-0 bg-card [grid-area:1/1]", layer]}>

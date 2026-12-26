@@ -6,6 +6,7 @@ this file needs a fix.
 
 **Idea:** a clean sheet. Grey canvas, white cards, and one bright green stage where a messy table is
 wiped clean.
+Home and tool pages share one shape: a centred heading, then the green stage with the real thing on it.
 **Feel:** seamless, fast, intriguing and smooth to use, not only good to look at. If a screen starts to
 look old or decorated, take things away.
 
@@ -16,7 +17,7 @@ look old or decorated, take things away.
 | `background`             | `#f4f5f3`             | The page                                               |
 | `card`                   | `#fff`                | Cards, tables, inputs                                  |
 | `primary` / `press`      | `#101512` / `#2c352f` | Buttons, the chosen tab, pill or column / button hover |
-| `stage`                  | `#3ddc84`             | The home page stage and the wipe line and the logo     |
+| `stage`                  | `#3ddc84`             | The stage, the wipe line and the logo                  |
 | `green`                  | `#08773f`             | Icons, the join line, the privacy line                 |
 | `match` / `match-strong` | `#d6f8e3` / `#97eab7` | A matching or changed cell / the one pointed at        |
 | `secondary`              | `#eceeea`             | Hover, columns from the second file                    |
@@ -42,6 +43,9 @@ Defined once in `global.css`; pages never write these by hand.
 | `.btn` `.btn-outline` | A second action                                             |
 | `.card`               | Any white box                                               |
 | `.pill`               | One choice in a row: a link to the current page, or a radio |
+| `.segments`           | Two or three choices with a sliding thumb                   |
+| `.icon-tile`          | The small green square behind an icon                       |
+| `.stage`              | The green panel, one per page                               |
 | `.lead`               | The line under a page heading                               |
 
 `design.test.mjs` fails if a page has its own colour, text size, corner, button or card, or skips the shared
@@ -72,7 +76,8 @@ Weights 400, 500 and 600 only.
 
 ## Motion
 
-- Hover 150ms, things that appear 240ms, the join line 600ms, the wipe 600 to 900ms. Nothing loops.
+- Hover 150ms, things that appear 240ms, the join line 480ms, the wipe 600 to 900ms. Nothing loops.
+- Boxes that become something else on the same page morph (320ms), they don’t jump.
 - The wipe is the signature: a green line crosses the table and leaves the clean version behind it.
 - A control never moves from under the pointer or finger.
 - All of it is off when the visitor asks for reduced motion.
@@ -87,6 +92,17 @@ Weights 400, 500 and 600 only.
 5. A tool gets an icon, a name and one plain line of up to 60 characters. Only live tools are listed.
 6. A tool page suggests up to 3 related tools.
 7. Categories are in the header from 1024px wide. On smaller screens they are pills on the category page.
+
+## Tool pages
+
+1. Centred heading, one line, and the privacy line. Then the whole tool sits on one green stage.
+2. Show only the step that is possible now. The match and the result appear once the files are in; never
+   show disabled options or an empty result.
+3. Files at the top, what we worked out in the middle, the result at the bottom. Black lines join them.
+4. The result wipes in from the left. In it, green cells are what the tool added.
+5. Choices that change the result sit in the result's own bar, as `.segments`, with a sentence that says
+   what the choice did.
+6. Pointing at a row answers at once, with no fade.
 
 ## Categories
 

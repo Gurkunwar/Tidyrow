@@ -114,10 +114,11 @@ header and footer. `design.md` has the full rules.
 - Every page uses `layouts/Base.astro`.
 - Colours, sizes and corners come from the tokens in `apps/web/src/styles/global.css`. Never write a
   colour or a one-off size in a page.
-- Use the shared pieces before making anything new: `.btn`, `.btn-outline`, `.card`, `.pill` and `.lead`
+- Use the shared pieces before making anything new: `.stage`, `.btn`, `.btn-outline`, `.card`, `.pill`, `.segments`, `.icon-tile` and `.lead`
   in `global.css`, plus `ToolIcon`, `ToolList`, `SearchBox` and `Button`.
 - If a page needs something new, add it to `global.css` and `design.md` first, then use it on every page
   where it fits.
+- A tool page puts the whole tool on one green stage and shows only the step that is possible now.
 - Black is for what you press. Green marks data that matched or changed. No old-fashioned or themed looks
   (cloth, paper, ledger).
 - `apps/web/src/design.test.mjs` fails when a page breaks these rules. Fix the page, not the test.
@@ -130,7 +131,7 @@ header and footer. `design.md` has the full rules.
 	"id": "merge-sheets",
 	"title": "Merge two sheets on a common column",
 	"heading": "Merge two sheets",
-	"lead": "Add both files. We find the column they share and join the rows, no VLOOKUP needed.",
+	"lead": "Two files in, one sheet out. We match up the rows for you, no VLOOKUP needed.",
 	"problem": "Two lists don’t match up",
 	"summary": "Join two files on the column they share",
 	"icon": "m8 6 4-4 4 4M12 2v10.3…",
