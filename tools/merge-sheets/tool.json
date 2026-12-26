@@ -1,0 +1,49 @@
+{
+	"id": "merge-sheets",
+	"title": "Merge two sheets on a common column",
+	"heading": "Merge two sheets",
+	"lead": "Two files in, one sheet out. We match up the rows for you, no VLOOKUP needed.",
+	"problem": "Two lists don’t match up",
+	"summary": "Join two files on the column they share",
+	"icon": "m8 6 4-4 4 4M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22M20 22l-5-5",
+	"example": {
+		"before": [
+			["Order", "Customer code"],
+			["INV-2041", "C-104"],
+			["INV-2042", "C-117"],
+			["INV-2044", "C-131"]
+		],
+		"after": [
+			["Order", "Customer code", "Shop"],
+			["INV-2041", "C-104", "Gupta Stores"],
+			["INV-2042", "C-117", "Meera Traders"],
+			["INV-2044", "C-131", "Sai Provision"]
+		]
+	},
+	"category": "files",
+	"users": ["small-business", "accountant"],
+	"inputs": [
+		{ "name": "left", "accept": ["csv", "xlsx"] },
+		{ "name": "right", "accept": ["csv", "xlsx"] }
+	],
+	"params": {
+		"key": { "type": "column", "from": "left" },
+		"how": { "enum": ["left", "inner", "full"], "default": "left" }
+	},
+	"steps": [
+		{ "op": "read" },
+		{ "op": "join", "on": "$key", "how": "$how" },
+		{ "op": "write", "format": "$input_format" }
+	],
+	"tier": "free",
+	"seo": {
+		"keywords": [
+			"merge two excel sheets",
+			"vlookup two files online",
+			"xlookup",
+			"match two lists",
+			"join csv files"
+		],
+		"faq": "faq.md"
+	}
+}

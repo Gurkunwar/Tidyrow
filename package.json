@@ -1,10 +1,12 @@
 {
-	"name": "tidyrow",
+	"name": "unscuff",
 	"version": "1.0.0",
 	"description": "",
 	"main": "index.js",
 	"scripts": {
-		"test": "echo \"Error: no test specified\" && exit 1",
+		"test": "pnpm --filter @unscuff/web test",
+		"dev": "pnpm --filter @unscuff/web dev",
+		"build": "pnpm --filter @unscuff/web build",
 		"check": "biome check .",
 		"fix": "biome check --write ."
 	},

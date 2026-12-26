@@ -1,0 +1,108 @@
+---
+import { getCollection } from "astro:content";
+import { categories, categoryIds } from "../categories";
+import Example from "../components/Example.astro";
+import ToolFinder from "../components/ToolFinder.astro";
+import ToolIcon from "../components/ToolIcon.astro";
+import Base from "../layouts/Base.astro";
+import ToolList from "../layouts/ToolList.astro";
+
+const PER_CATEGORY = 4;
+const PER_CATEGORY_PHONE = 2;
+const tools = await getCollection("tools");
+// ponytail: the first five by name; rank by daily_tool_metrics once the pipeline runs (M2)
+const problems = tools.filter((t) => t.data.example).slice(0, 5);
+const groups = categoryIds
+	.map((id) => ({ id, tools: tools.filter((t) => t.data.category === id) }))
+	.filter((group) => group.tools.length > 0);
+const facts = [
+	["Nothing is uploaded", "Your file is opened and fixed on your own device."],
+	[
+		"Free, no account",
+		"Open a tool and start. There is nothing to sign up for.",
+	],
+	["Excel and CSV", "Use the file you already have. No formulas needed."],
+];
+---
+
+<Base
+	title="Unscuff: Messy file in. Clean file out."
+	description="Free tools that fix everyday spreadsheet problems inside your browser. Your files are never uploaded."
+	finder={false}
+>
+	<section class="grid justify-items-center gap-4 text-center md:pt-4">
+		<h1 class="text-hero">What’s wrong with your sheet?</h1>
+		<p class="lead text-balance md:text-xl">Free fixes that run inside your browser. Your files are never uploaded.</p>
+		<div class="mt-3 w-full max-w-160"><ToolFinder label="Describe it in your own words" large /></div>
+	</section>
+
+	<section data-problems aria-label="Common problems" class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
+		{problems.length > 1 && (
+			<fieldset class="min-w-0">
+				<legend class="sr-only">Pick a problem to see it fixed</legend>
+				<div class="flex gap-2 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1 md:flex-wrap md:justify-center">
+					{problems.map(({ id, data }, i) => (
+						<label class="pill">
+							<input type="radio" name="problem" value={id} checked={i === 0} class="absolute inset-0 cursor-pointer appearance-none rounded-full outline-none" />
+							{data.problem}
+						</label>
+					))}
+				</div>
+			</fieldset>
+		)}
+		<div class="stage rounded-xl p-3 md:p-11">
+			{problems.map(({ id, data }, i) => (
+				<article data-problem={id} hidden={i > 0} class="grid gap-6 rounded-lg bg-card p-5 shadow-float md:p-8 lg:min-h-84 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-10 [[hidden]]:hidden">
+					<div class="flex flex-col items-start gap-3">
+						<ToolIcon path={data.icon} />
+						<h2 class="mt-1">{data.problem}</h2>
+						<p class="text-muted-foreground"><strong class="font-medium text-foreground">{data.heading}.</strong> {data.summary}.</p>
+						<a href={`/tools/${id}/`} class="btn mt-auto max-lg:mt-2 max-sm:w-full">Open tool</a>
+					</div>
+					{data.example && <Example id={id} {...data.example} />}
+				</article>
+			))}
+		</div>
+	</section>
+
+	<ul class="grid gap-x-10 gap-y-6 md:grid-cols-3">
+		{facts.map(([name, line]) => (
+			<li>
+				<h2 class="text-xl md:text-xl">{name}</h2>
+				<p class="text-pretty text-muted-foreground">{line}</p>
+			</li>
+		))}
+	</ul>
+
+	<section aria-labelledby="all" class="grid gap-6 md:gap-8">
+		<h2 id="all">All tools</h2>
+		{groups.map(({ id, tools }) => (
+			<div class="grid gap-x-10 gap-y-4 border-t border-border pt-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+				<div>
+					<h3><a href={`/category/${id}/`} class="inline-flex min-h-11 items-center underline-offset-4 hover:underline lg:-mt-2">{categories[id].name}</a></h3>
+					<p class="text-sm text-pretty text-muted-foreground">{categories[id].intro}</p>
+				</div>
+				<div class="grid gap-2 max-sm:[&_li:nth-child(n+3)]:hidden">
+					<ToolList tools={tools.slice(0, PER_CATEGORY)} />
+					{tools.length > PER_CATEGORY_PHONE && (
+						<a href={`/category/${id}/`} class:list={["inline-flex min-h-11 items-center justify-self-start text-sm font-medium underline-offset-4 hover:underline", tools.length <= PER_CATEGORY && "sm:hidden"]}>All {tools.length} in {categories[id].name}</a>
+					)}
+				</div>
+			</div>
+		))}
+	</section>
+</Base>
+
+<script>
+	// Picking a problem swaps the example on the stage.
+	const root = document.querySelector<HTMLElement>("[data-problems]");
+	const show = () => {
+		const picked = root?.querySelector<HTMLInputElement>("[name=problem]:checked");
+		if (!picked) return;
+		for (const el of root?.querySelectorAll<HTMLElement>("[data-problem]") ?? [])
+			el.hidden = el.dataset.problem !== picked.value;
+	};
+	root?.addEventListener("change", show);
+	// Coming back to the page can restore an earlier choice.
+	addEventListener("pageshow", show);
+</script>

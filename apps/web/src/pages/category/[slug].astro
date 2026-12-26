@@ -1,0 +1,59 @@
+---
+import { getCollection } from "astro:content";
+import { categories, categoryIds } from "../../categories";
+import Base from "../../layouts/Base.astro";
+import ToolList from "../../layouts/ToolList.astro";
+
+export async function getStaticPaths() {
+	const tools = await getCollection("tools");
+	const pages = categoryIds
+		.map((slug) => ({
+			slug,
+			tools: tools.filter((t) => t.data.category === slug),
+		}))
+		.filter((page) => page.tools.length > 0);
+	const tabs = pages.map((page) => ({
+		slug: page.slug,
+		count: page.tools.length,
+	}));
+	return pages.map(({ slug, tools }) => ({
+		params: { slug },
+		props: { slug, tools, tabs },
+	}));
+}
+
+const { slug, tools, tabs } = Astro.props;
+const { name, intro } = categories[slug];
+---
+
+<Base title={`${name} tools | Unscuff`} description={`${intro} Free, inside your browser.`}>
+	<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 md:gap-8">
+		{tabs.length > 1 && (
+			/* Wide screens have the same links in the header. */
+			<nav aria-label="Kinds of tools" class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:-mx-8 md:px-8 lg:hidden">
+				{tabs.map((tab) => (
+					<a
+						href={`/category/${tab.slug}/`}
+						aria-current={tab.slug === slug ? "page" : undefined}
+						class="pill"
+					>
+						{categories[tab.slug].name}
+						<span class="font-normal tabular-nums">{tab.count}<span class="sr-only"> tools</span></span>
+					</a>
+				))}
+			</nav>
+		)}
+		<div class="grid gap-3">
+			<h1>{name}</h1>
+			<p class="lead">{intro}</p>
+		</div>
+		<ToolList tools={tools} />
+	</div>
+</Base>
+
+<script>
+	// On small screens the row of tabs scrolls, so bring the current one into view.
+	document
+		.querySelector("main [aria-current=page]")
+		?.scrollIntoView({ inline: "center", block: "nearest" });
+</script>

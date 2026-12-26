@@ -1,0 +1,73 @@
+---
+import { getCollection, getEntry } from "astro:content";
+import { categories } from "../../categories";
+import Base from "../../layouts/Base.astro";
+import ToolList from "../../layouts/ToolList.astro";
+import MergeSheets from "../../panels/MergeSheets";
+
+export async function getStaticPaths() {
+	const tools = await getCollection("tools");
+	return tools.map((tool) => ({
+		params: { slug: tool.id },
+		props: { tool, tools },
+	}));
+}
+
+const { tool, tools } = Astro.props;
+const { title, heading, lead, category } = tool.data;
+// The same category first, then the rest; sort keeps the order inside each part.
+const related = tools
+	.filter((t) => t.id !== tool.id)
+	.sort(
+		(a, b) =>
+			Number(b.data.category === category) -
+			Number(a.data.category === category),
+	)
+	.slice(0, 3);
+const faq = await getEntry("faqs", tool.id);
+if (!faq) throw new Error(`tools/${tool.id}: faq.md is missing`);
+// faq.md is a list of "### question" headings, each followed by its answer.
+const questions = [
+	...(faq.rendered?.html ?? "").matchAll(
+		/<h3[^>]*>(.*?)<\/h3>([\s\S]*?)(?=<h3|$)/g,
+	),
+].map(([, question, answer]) => ({ question, answer }));
+if (questions.length === 0)
+	throw new Error(`tools/${tool.id}: faq.md has no "### question" headings`);
+---
+
+<Base
+	title={`${title} | Unscuff`}
+	description={`${title}, inside your browser. Your files are never uploaded.`}
+>
+	<div class="grid justify-items-center gap-3 text-center">
+		<a href={`/category/${category}/`} class="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:hidden">{categories[category].name}</a>
+		<h1>{heading}</h1>
+		<p class="lead text-balance">{lead}</p>
+		<p class="flex items-center gap-2 text-sm font-medium text-green">
+			<svg class="shrink-0" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>
+			Runs in your browser, nothing is uploaded
+		</p>
+	</div>
+	{tool.id === "merge-sheets" ? <MergeSheets client:load /> : <p>This tool is coming soon.</p>}
+	{related.length > 0 && (
+		<section>
+			<h2 class="mb-4">Related tools</h2>
+			<ToolList tools={related} />
+		</section>
+	)}
+	<section class="grid gap-x-10 gap-y-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+		<h2>Questions</h2>
+		<div class="grid gap-2">
+			{questions.map(({ question, answer }, i) => (
+				<details open={i === 0} class="card group">
+					<summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-lg px-5 py-3 font-medium [&::-webkit-details-marker]:hidden">
+						<span><Fragment set:html={question} /></span>
+						<svg class="shrink-0 text-muted-foreground transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg>
+					</summary>
+					<div class="max-w-[64ch] px-5 pb-5 text-muted-foreground"><Fragment set:html={answer} /></div>
+				</details>
+			))}
+		</div>
+	</section>
+</Base>

@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ToolIcon from "../components/ToolIcon.astro";
+
+interface Props {
+	tools: CollectionEntry<"tools">[];
+}
+
+const { tools } = Astro.props;
+---
+
+<ul class="grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
+	{tools.map(({ id, data }) => (
+		<li class="grid">
+			<a href={`/tools/${id}/`} class="card flex items-center gap-4 p-4 transition-[border-color,box-shadow] duration-150 hover:border-input hover:shadow-card">
+				<ToolIcon path={data.icon} />
+				<span class="min-w-0">
+					<span class="block leading-snug font-medium">{data.heading}</span>
+					<span class="block text-sm text-muted-foreground">{data.summary}</span>
+				</span>
+			</a>
+		</li>
+	))}
+</ul>

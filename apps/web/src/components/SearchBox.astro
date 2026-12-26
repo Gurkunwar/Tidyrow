@@ -1,0 +1,23 @@
+---
+interface Props {
+	label: string;
+	large?: boolean;
+}
+
+const { label, large = false } = Astro.props;
+---
+
+<form role="search" class="relative">
+	<svg class:list={["pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted-foreground", large ? "left-5" : "left-3.5"]} width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"></circle><path d="m13.2 13.2 4.8 4.8"></path></svg>
+	<input
+		type="search"
+		aria-label={label}
+		placeholder={label}
+		autocomplete="off"
+		enterkeyhint="go"
+		class:list={[
+			"w-full appearance-none border border-input bg-card transition-shadow duration-150 placeholder:text-muted-foreground placeholder:opacity-100",
+			large ? "h-16 rounded-lg pr-5 pl-13 text-lg shadow-card" : "h-11 rounded-md pr-3 pl-10.5 text-base",
+		]}
+	/>
+</form>
