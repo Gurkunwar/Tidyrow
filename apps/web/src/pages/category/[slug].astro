@@ -26,7 +26,7 @@ const { slug, tools, tabs } = Astro.props;
 const { name, intro } = categories[slug];
 ---
 
-<Base title={`${name} tools | Tidyrow`} description={`${intro} Free, inside your browser.`}>
+<Base title={`${name} tools | Unscuff`} description={`${intro} Free, inside your browser.`}>
 	<div class:list={["grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6", tabs.length > 1 && "lg:grid-cols-[200px_minmax(0,1fr)]"]}>
 		{tabs.length > 1 && (
 			/* Index tabs cut from the red cover; a scrolling row on small screens. */

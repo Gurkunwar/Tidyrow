@@ -1,4 +1,4 @@
-# Tidyrow design
+# Unscuff design
 
 Approved 25 Dec 2026. Every page follows this. The values live in `apps/web/src/styles/global.css`;
 if the two disagree, the CSS is right and this file needs a fix.
@@ -64,6 +64,8 @@ country: people anywhere may use the site. Tools for one country's formats sit i
 job, and say so in their own name or line (for example "Check GSTIN numbers").
 
 ## Words
+
+Tagline: "Messy file in. Clean file out." Use it exactly as written.
 
 Plain words for shop owners and accountants. Sentence case, no exclamation marks, no hype.
 Say what happened and what to do next.

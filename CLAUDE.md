@@ -1,11 +1,13 @@
-# Tidyrow — project context
+# Unscuff — project context
 
 This file gives Claude Code the full context of the project. Keep it at the repo root.
-Synced with Notion "Tidyrow HQ" plan **v2.1** (25 Dec 2026). If they disagree, Notion wins.
+Synced with Notion "Unscuff HQ" plan **v2.1** (25 Dec 2026; renamed 26 Dec 2026). If they disagree, Notion wins.
 
 ## What we're building
 
-**Tidyrow** is a free, privacy-first hub of small data tools for people who live in spreadsheets
+**Unscuff** — _Messy file in. Clean file out._
+
+Unscuff is a free, privacy-first hub of small data tools for people who live in spreadsheets
 (small shop owners, CAs/bookkeepers, HR and ops staff, students, small NGOs — India first).
 Each tool fixes one everyday problem in under a minute: merge two sheets, remove duplicates,
 fix phone numbers and dates, turn a bank statement PDF into Excel/Tally.
@@ -59,7 +61,7 @@ Three zones:
 
 ```
 apps/web          Astro site (React islands)
-packages/engine   TypeScript engine (@tidyrow/engine), runs in a Web Worker
+packages/engine   TypeScript engine (@unscuff/engine), runs in a Web Worker
 tools/<slug>/     one folder per tool: tool.json, faq.md, optional panel, golden files
 workers/api       Cloudflare Workers API
 data/             Airflow DAGs, event contract, dbt models, Metabase, metrics agent
@@ -313,6 +315,7 @@ was made, and what would reopen it.
 - ADR-027 Data contract, quality tests and lineage ship with the pipeline
 - ADR-028 A metrics agent replaces the recipe assistant (supersedes ADR-023)
 - ADR-029 Pipeline before more tools; Spark stays a separate project
+- ADR-030 The project is called Unscuff (renamed from Tidyrow)
 - Still valid from the earlier plan: ports and adapters; one shared engine; rules first, LLM last
 
 ## Open questions
@@ -320,7 +323,7 @@ was made, and what would reopen it.
 - Payment provider for a student seller (blocks M4)
 - Which 5 banks first for the statement converter (blocks M4)
 - Fuzzy dedupe: DuckDB string-similarity functions or a JS library (blocks M1)
-- Domain name (short `.in` or `.app`) and trademark checks for "Tidyrow" (due 10 Jan 2027)
+- Domain name (short `.in` or `.app`) and trademark checks for "Unscuff" (due 10 Jan 2027)
 - Ads before 10,000 monthly visitors? Premium at ₹99 or ₹199/month?
 
 ## History
@@ -334,10 +337,13 @@ On 25 Dec 2026, plan v2.1 put data engineering first: the pipeline moved ahead o
 replaced Dagster, silver moved to Iceberg, the AI recipe assistant was dropped, and dates were reset
 to start on 28 Dec 2026.
 
+On 26 Dec 2026 the project was renamed from Tidyrow to **Unscuff**, because tidyrow.app already offers a
+very similar tool. Use only Unscuff in code, pages and docs. Task IDs keep the `TR-` prefix.
+
 ## Where the full docs live
 
-- Full spec: TDD v2 — Tidyrow Hub — https://claude.ai/artifact/6KqAVoFLiwR9SkfxTH7Q4j
-- Project tracker (Notion, "Tidyrow HQ"): https://app.notion.com/p/3fec348b97cd8124a192e2b0ca87b6f6
+- Full spec: TDD v2 — Unscuff Hub — https://claude.ai/artifact/6KqAVoFLiwR9SkfxTH7Q4j
+- Project tracker (Notion, "Unscuff HQ"): https://app.notion.com/p/3fec348b97cd8124a192e2b0ca87b6f6
   — milestones, tasks, tool catalog, decision log, risks, open questions
 
 ## How to work with me

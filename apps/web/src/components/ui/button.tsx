@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-// shadcn/ui button, cut to the two styles Tidyrow uses. Every size is at least 44px tall for touch.
+// shadcn/ui button, cut to the two styles Unscuff uses. Every size is at least 44px tall for touch.
 const variants = {
 	default:
 		"min-h-13 px-6 text-lg bg-primary text-primary-foreground hover:bg-cloth-deep active:bg-fold disabled:bg-border disabled:text-muted-foreground",
