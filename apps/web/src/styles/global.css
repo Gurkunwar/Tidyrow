@@ -1,39 +1,40 @@
 @import "tailwindcss";
 
-/* An open account book: red cloth cover, white thread, white pages.
-   Red acts, yellow marks a match, a double red line shows where the second file begins. */
+/* A clean sheet: grey canvas, white cards, one bright green.
+   Black is anything you press. Green marks data that matched or changed. */
 :root {
 	color-scheme: light;
 
-	--cloth-deep: #7a1024;
-	--fold: #5c0a1a;
-	--weave: rgb(255 255 255 / 0.05);
-	--match: #fff0bd;
-	--match-strong: #ffdc75;
+	--stage: #3ddc84;
+	--stage-line: #33cb77;
+	--green: #08773f;
+	--match: #d6f8e3;
+	--match-strong: #97eab7;
+	--press: #2c352f;
 
-	--background: #fff;
-	--foreground: #26171b;
-	--primary: #97182f;
+	--background: #f4f5f3;
+	--foreground: #101512;
+	--primary: #101512;
 	--primary-foreground: #fff;
-	--secondary: #fbf1f3;
-	--secondary-foreground: #26171b;
-	--muted: #fbf1f3;
-	--muted-foreground: #67545a;
-	--accent: #fbf1f3;
-	--accent-foreground: #26171b;
+	--secondary: #eceeea;
+	--secondary-foreground: #101512;
+	--muted: #eceeea;
+	--muted-foreground: #58605b;
+	--accent: #eceeea;
+	--accent-foreground: #101512;
 	--card: #fff;
-	--card-foreground: #26171b;
-	--border: #e3d7da;
-	--input: #67545a;
-	--ring: #26171b;
-	--radius: 0.5rem;
+	--card-foreground: #101512;
+	--border: #dfe2dd;
+	--input: #7c857f;
+	--ring: #101512;
 }
 
 @theme inline {
-	--color-cloth-deep: var(--cloth-deep);
-	--color-fold: var(--fold);
+	--color-stage: var(--stage);
+	--color-green: var(--green);
 	--color-match: var(--match);
 	--color-match-strong: var(--match-strong);
+	--color-press: var(--press);
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
 	--color-primary: var(--primary);
@@ -49,10 +50,19 @@
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);
-	--radius-md: var(--radius);
-	--radius-lg: var(--radius);
-	--font-sans: "Hind", system-ui, sans-serif;
-	--font-display: "Khand", "Hind", system-ui, sans-serif;
+	/* Controls, cards, the stage. */
+	--radius-sm: 0.5rem;
+	--radius-md: 0.75rem;
+	--radius-lg: 1.25rem;
+	--radius-xl: 1.75rem;
+	--text-hero: clamp(2.375rem, 6vw, 4.5rem);
+	--text-sm: 0.9375rem;
+	--text-sm--line-height: 1.45;
+	--shadow-card:
+		0 1px 2px rgb(16 21 18 / 0.05), 0 8px 24px -12px rgb(16 21 18 / 0.12);
+	--shadow-float:
+		0 2px 4px rgb(16 21 18 / 0.06), 0 24px 48px -16px rgb(16 21 18 / 0.28);
+	--font-sans: "Figtree Variable", system-ui, sans-serif;
 }
 
 @layer base {
@@ -67,20 +77,25 @@
 	}
 
 	body {
-		@apply bg-background font-sans text-lg text-foreground;
+		@apply bg-background font-sans text-[1.0625rem] leading-normal text-foreground antialiased;
 	}
 
 	h1,
-	h2 {
-		@apply min-w-0 font-display font-semibold text-balance wrap-break-word;
+	h2,
+	h3 {
+		@apply min-w-0 font-semibold text-balance wrap-break-word;
 	}
 
 	h1 {
-		@apply text-[clamp(3rem,6vw,4.75rem)] leading-[0.92] tracking-[-0.01em];
+		@apply text-[clamp(2.375rem,4.5vw,3.5rem)] leading-[1.04] tracking-[-0.035em];
 	}
 
 	h2 {
-		@apply text-[1.75rem] leading-[1.1] md:text-[2rem];
+		@apply text-[1.5rem] leading-[1.2] tracking-[-0.02em] md:text-[1.75rem];
+	}
+
+	h3 {
+		@apply text-xl leading-tight tracking-[-0.015em];
 	}
 
 	:focus-visible {
@@ -88,64 +103,93 @@
 		outline-offset: 3px;
 	}
 
+	::selection {
+		background: var(--match-strong);
+	}
+
 	::-webkit-search-cancel-button {
 		appearance: none;
 	}
-
-	summary::marker {
-		color: var(--primary);
-	}
 }
 
+/* Shared pieces. Pages use these names instead of writing the same classes again. */
 @layer components {
-	.cloth {
+	.lead {
+		@apply max-w-[56ch] text-lg text-pretty text-muted-foreground;
+	}
+
+	.card {
+		@apply rounded-lg border border-border bg-card;
+	}
+
+	.btn {
+		@apply inline-flex min-h-13 cursor-pointer items-center justify-center rounded-md bg-primary px-6 font-medium whitespace-nowrap text-primary-foreground transition-[background-color,scale] duration-150 enabled:hover:bg-press enabled:active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-secondary disabled:text-muted-foreground motion-reduce:transition-none [a&]:hover:bg-press [a&]:active:scale-[0.98];
+	}
+
+	.btn-outline {
+		@apply min-h-11 border border-input bg-card px-4 text-sm text-foreground enabled:hover:bg-secondary;
+	}
+
+	/* A choice in a row: a link to the current page, or a label around a radio. */
+	.pill {
+		@apply relative flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium transition-colors duration-150 hover:border-input has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring aria-[current]:border-primary aria-[current]:bg-primary aria-[current]:text-primary-foreground;
+	}
+
+	/* The green stage is ruled like an empty sheet. */
+	.stage {
 		background:
-			repeating-linear-gradient(0deg, var(--weave) 0 1px, transparent 1px 3px),
-			repeating-linear-gradient(90deg, var(--weave) 0 1px, transparent 1px 3px),
-			linear-gradient(
-				90deg,
-				var(--cloth-deep),
-				var(--primary) 30%,
-				var(--primary) 78%,
-				var(--fold)
-			);
+			linear-gradient(var(--stage-line) 1px, transparent 1px) 0 -1px / 100% 44px,
+			linear-gradient(90deg, var(--stage-line) 1px, transparent 1px) -1px 0 /
+			132px 100%,
+			var(--stage);
 	}
 
-	.stitch-draw {
-		fill: none;
-		stroke: white;
-		stroke-width: 6;
-		stroke-dasharray: 1;
+	/* Before lies under After; After is uncovered from the left behind a green line. */
+	.wipe-after {
+		clip-path: inset(0);
 	}
-}
-
-@layer utilities {
-	/* `th`/`td` make this stronger than the grey cell borders. */
-	th.second-file,
-	td.second-file {
-		border-left: 4px double var(--primary);
+	.wipe:has([value="before"]:checked) .wipe-after {
+		clip-path: inset(0 100% 0 0);
+	}
+	.wipe-line {
+		width: calc(100% + 4px);
+		border-right: 4px solid var(--stage);
+	}
+	.wipe:has([value="before"]:checked) .wipe-line {
+		transform: translateX(-100%);
 	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
+	.wipe-after {
+		transition: clip-path 600ms cubic-bezier(0.65, 0, 0.35, 1);
+		animation: wipe 900ms 500ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+	}
+
+	.wipe-line {
+		transition: transform 600ms cubic-bezier(0.65, 0, 0.35, 1);
+		animation: wipe-line 900ms 500ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
+	}
+
 	.enter {
 		animation: enter 240ms cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
-	/* Fade only: the stitch measures the sheets as they arrive, so they must not move. */
+	/* Fade only: the join line measures the sheets as they arrive, so they must not move. */
 	.appear {
 		animation: appear 240ms;
 	}
 
-	.stitch-draw {
+	.join-draw {
+		stroke-dasharray: 1;
 		animation: draw 600ms 120ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
 	}
 
-	.stitch-end {
+	.join-end {
 		animation: appear 160ms 640ms backwards;
 	}
 
-	.stitch-down {
+	.join-down {
 		transform-origin: top;
 		animation: unroll 400ms 120ms cubic-bezier(0.65, 0, 0.35, 1) backwards;
 	}
@@ -154,6 +198,18 @@
 @media (prefers-reduced-motion: reduce) {
 	@view-transition {
 		navigation: none;
+	}
+}
+
+@keyframes wipe {
+	from {
+		clip-path: inset(0 100% 0 0);
+	}
+}
+
+@keyframes wipe-line {
+	from {
+		transform: translateX(-100%);
 	}
 }
 

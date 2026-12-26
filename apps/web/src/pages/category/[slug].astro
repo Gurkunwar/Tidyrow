@@ -27,27 +27,27 @@ const { name, intro } = categories[slug];
 ---
 
 <Base title={`${name} tools | Unscuff`} description={`${intro} Free, inside your browser.`}>
-	<div class:list={["grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-6", tabs.length > 1 && "lg:grid-cols-[200px_minmax(0,1fr)]"]}>
+	<div class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 md:gap-8">
 		{tabs.length > 1 && (
-			/* Index tabs cut from the red cover; a scrolling row on small screens. */
-			<nav aria-label="Kinds of tools" class="flex min-w-0 gap-1 max-lg:-mx-4 max-lg:overflow-x-auto max-lg:px-4 max-lg:py-1 lg:-ml-10 lg:flex-col">
+			/* Wide screens have the same links in the header. */
+			<nav aria-label="Kinds of tools" class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 md:-mx-8 md:px-8 lg:hidden">
 				{tabs.map((tab) => (
 					<a
 						href={`/category/${tab.slug}/`}
 						aria-current={tab.slug === slug ? "page" : undefined}
-						class="relative flex min-h-12 shrink-0 items-center justify-between gap-3 rounded-md px-4 font-medium transition-colors duration-150 not-aria-[current]:hover:bg-secondary aria-[current]:bg-primary aria-[current]:text-primary-foreground lg:rounded-l-none lg:pl-5"
+						class="pill"
 					>
 						{categories[tab.slug].name}
-						<span class="text-base font-normal tabular-nums">{tab.count}<span class="sr-only"> tools</span></span>
+						<span class="font-normal tabular-nums">{tab.count}<span class="sr-only"> tools</span></span>
 					</a>
 				))}
 			</nav>
 		)}
-		<div class="min-w-0">
+		<div class="grid gap-3">
 			<h1>{name}</h1>
-			<p class="mt-3 mb-6 max-w-[52ch] text-xl text-muted-foreground">{intro}</p>
-			<ToolList tools={tools} />
+			<p class="lead">{intro}</p>
 		</div>
+		<ToolList tools={tools} />
 	</div>
 </Base>
 

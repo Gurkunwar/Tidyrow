@@ -106,6 +106,23 @@ Rules:
   screenshot and look at it.
 - If a tool is unavailable, tell me. Never skip it silently.
 
+### Consistent look on every page
+
+Every page must look like the same modern web app: same colours, type, spacing, corners, buttons, cards,
+header and footer. `design.md` has the full rules.
+
+- Every page uses `layouts/Base.astro`.
+- Colours, sizes and corners come from the tokens in `apps/web/src/styles/global.css`. Never write a
+  colour or a one-off size in a page.
+- Use the shared pieces before making anything new: `.btn`, `.btn-outline`, `.card`, `.pill` and `.lead`
+  in `global.css`, plus `ToolIcon`, `ToolList`, `SearchBox` and `Button`.
+- If a page needs something new, add it to `global.css` and `design.md` first, then use it on every page
+  where it fits.
+- Black is for what you press. Green marks data that matched or changed. No old-fashioned or themed looks
+  (cloth, paper, ledger).
+- `apps/web/src/design.test.mjs` fails when a page breaks these rules. Fix the page, not the test.
+- After a visual change, look at every page type (home, category, tool, not found) at 1280 px and 360 px.
+
 ## Tool manifest (`tools/<slug>/tool.json`)
 
 ```json
@@ -116,6 +133,7 @@ Rules:
 	"lead": "Add both files. We find the column they share and join the rows, no VLOOKUP needed.",
 	"problem": "Two lists don’t match up",
 	"summary": "Join two files on the column they share",
+	"icon": "m8 6 4-4 4 4M12 2v10.3…",
 	"example": {
 		"before": [["Order", "Customer code"], ["INV-2041", "C-104"]],
 		"after": [["…"]]

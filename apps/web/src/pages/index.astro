@@ -2,22 +2,27 @@
 import { getCollection } from "astro:content";
 import { categories, categoryIds } from "../categories";
 import Example from "../components/Example.astro";
-import SearchBox from "../components/SearchBox.astro";
+import ToolFinder from "../components/ToolFinder.astro";
+import ToolIcon from "../components/ToolIcon.astro";
 import Base from "../layouts/Base.astro";
+import ToolList from "../layouts/ToolList.astro";
 
-const PER_CATEGORY = 5;
+const PER_CATEGORY = 4;
+const PER_CATEGORY_PHONE = 2;
 const tools = await getCollection("tools");
 // ponytail: the first five by name; rank by daily_tool_metrics once the pipeline runs (M2)
-const start = new Set(
-	tools
-		.filter((t) => t.data.example)
-		.slice(0, 5)
-		.map((t) => t.id),
-);
+const problems = tools.filter((t) => t.data.example).slice(0, 5);
 const groups = categoryIds
 	.map((id) => ({ id, tools: tools.filter((t) => t.data.category === id) }))
 	.filter((group) => group.tools.length > 0);
-const first = [...start][0];
+const facts = [
+	["Nothing is uploaded", "Your file is opened and fixed on your own device."],
+	[
+		"Free, no account",
+		"Open a tool and start. There is nothing to sign up for.",
+	],
+	["Excel and CSV", "Use the file you already have. No formulas needed."],
+];
 ---
 
 <Base
@@ -25,102 +30,79 @@ const first = [...start][0];
 	description="Free tools that fix everyday spreadsheet problems inside your browser. Your files are never uploaded."
 	finder={false}
 >
-	{/* The example sits beside the list on wide screens and under the chosen problem on small ones. */}
-	<div data-home class="group relative lg:min-h-[37rem] lg:pr-[calc(50%+24px)]">
-		<h1>What’s wrong with your sheet?</h1>
-		<p class="mt-3 mb-6 text-xl text-balance text-muted-foreground">Free fixes that run inside your browser. Your files are never uploaded.</p>
-		<SearchBox label="Type it in your own words" large />
-		<p role="status" class="mt-3 py-1 text-base font-medium text-muted-foreground lg:px-4">Common problems</p>
-		<ul data-list>
-			{tools.map(({ id, data }) => (
-				<li
-					hidden={!start.has(id)}
-					data-start={start.has(id) || undefined}
-					data-open={id === first || undefined}
-					data-name={data.heading}
-					data-words={[data.problem, data.summary, data.title, ...data.seo.keywords].join(" ")}
-					class="group/item"
-				>
-					<a
-						href={`/tools/${id}/`}
-						class="block border-b border-border py-3 transition-colors duration-150 group-data-open/item:border-transparent group-data-open/item:bg-secondary group-data-open/item:px-4 hover:bg-secondary lg:px-4 lg:group-data-open/item:border-border"
-					>
-						<span class="block leading-snug font-medium text-primary">
-							<span class="group-data-searching:hidden">{data.problem}</span>
-							<span class="hidden group-data-searching:inline">{data.heading}</span>
-						</span>
-						<span class="block text-base leading-snug text-muted-foreground">
-							<span class="group-data-searching:hidden">{data.heading}</span>
-							<span class="hidden group-data-searching:inline">{data.summary}</span>
-						</span>
-					</a>
-					<div class="mb-2 hidden content-start gap-3 rounded-b-md bg-secondary p-4 group-data-open/item:grid lg:absolute lg:inset-y-0 lg:right-0 lg:mb-0 lg:w-[calc(50%-24px)] lg:rounded-md lg:p-6">
-						<div class="flex items-center justify-between gap-4">
-							<h2 class="max-lg:hidden">{data.heading}</h2>
-							{/* Same link as the row, so keyboard users don't stop twice. */}
-							<a href={`/tools/${id}/`} tabindex="-1" class="inline-flex min-h-13 items-center justify-center rounded-md bg-primary px-6 font-medium whitespace-nowrap text-primary-foreground transition-[background-color,scale] duration-150 hover:bg-cloth-deep active:scale-[0.98] active:bg-fold max-lg:w-full motion-reduce:transition-none">Open tool</a>
-						</div>
-						<p>{data.summary}</p>
-						{data.example && <Example {...data.example} />}
-					</div>
-				</li>
-			))}
-		</ul>
-	</div>
+	<section class="grid justify-items-center gap-4 text-center md:pt-4">
+		<h1 class="text-hero">What’s wrong with your sheet?</h1>
+		<p class="lead text-balance md:text-xl">Free fixes that run inside your browser. Your files are never uploaded.</p>
+		<div class="mt-3 w-full max-w-160"><ToolFinder label="Describe it in your own words" large /></div>
+	</section>
 
-	<nav aria-label="All tools" class="grid border-t border-border md:grid-cols-[repeat(auto-fill,minmax(190px,1fr))] md:gap-8 md:pt-8">
-		{groups.map(({ id, tools }) => (
-			<div class="max-md:border-b max-md:border-border">
-				<h2 class="text-[1.625rem] md:mb-2 md:border-b-2 md:border-primary">
-					<a href={`/category/${id}/`} class="flex min-h-14 items-center justify-between hover:text-primary md:min-h-11">
-						{categories[id].name}
-						<span class="font-sans text-base font-normal text-muted-foreground tabular-nums md:hidden">{tools.length}<span class="sr-only"> tools</span></span>
-					</a>
-				</h2>
-				<ul class="max-md:hidden">
-					{tools.slice(0, PER_CATEGORY).map((tool) => (
-						<li><a href={`/tools/${tool.id}/`} class="flex min-h-11 items-center leading-snug hover:text-primary">{tool.data.heading}</a></li>
+	<section data-problems aria-label="Common problems" class="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
+		{problems.length > 1 && (
+			<fieldset class="min-w-0">
+				<legend class="sr-only">Pick a problem to see it fixed</legend>
+				<div class="flex gap-2 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:py-1 md:flex-wrap md:justify-center">
+					{problems.map(({ id, data }, i) => (
+						<label class="pill">
+							<input type="radio" name="problem" value={id} checked={i === 0} class="absolute inset-0 cursor-pointer appearance-none rounded-full outline-none" />
+							{data.problem}
+						</label>
 					))}
-				</ul>
-				{tools.length > PER_CATEGORY && (
-					<a href={`/category/${id}/`} class="flex min-h-11 items-center font-medium text-primary hover:underline max-md:hidden">All {tools.length} in {categories[id].name}</a>
-				)}
+				</div>
+			</fieldset>
+		)}
+		<div class="stage rounded-xl p-3 md:p-11">
+			{problems.map(({ id, data }, i) => (
+				<article data-problem={id} hidden={i > 0} class="grid gap-6 rounded-lg bg-card p-5 shadow-float md:p-8 lg:min-h-84 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-10 [[hidden]]:hidden">
+					<div class="flex flex-col items-start gap-3">
+						<ToolIcon path={data.icon} />
+						<h2 class="mt-1">{data.problem}</h2>
+						<p class="text-muted-foreground"><strong class="font-medium text-foreground">{data.heading}.</strong> {data.summary}.</p>
+						<a href={`/tools/${id}/`} class="btn mt-auto max-lg:mt-2 max-sm:w-full">Open tool</a>
+					</div>
+					{data.example && <Example id={id} {...data.example} />}
+				</article>
+			))}
+		</div>
+	</section>
+
+	<ul class="grid gap-x-10 gap-y-6 md:grid-cols-3">
+		{facts.map(([name, line]) => (
+			<li>
+				<h2 class="text-xl md:text-xl">{name}</h2>
+				<p class="text-pretty text-muted-foreground">{line}</p>
+			</li>
+		))}
+	</ul>
+
+	<section aria-labelledby="all" class="grid gap-6 md:gap-8">
+		<h2 id="all">All tools</h2>
+		{groups.map(({ id, tools }) => (
+			<div class="grid gap-x-10 gap-y-4 border-t border-border pt-6 lg:grid-cols-[260px_minmax(0,1fr)]">
+				<div>
+					<h3><a href={`/category/${id}/`} class="inline-flex min-h-11 items-center underline-offset-4 hover:underline lg:-mt-2">{categories[id].name}</a></h3>
+					<p class="text-sm text-pretty text-muted-foreground">{categories[id].intro}</p>
+				</div>
+				<div class="grid gap-2 max-sm:[&_li:nth-child(n+3)]:hidden">
+					<ToolList tools={tools.slice(0, PER_CATEGORY)} />
+					{tools.length > PER_CATEGORY_PHONE && (
+						<a href={`/category/${id}/`} class:list={["inline-flex min-h-11 items-center justify-self-start text-sm font-medium underline-offset-4 hover:underline", tools.length <= PER_CATEGORY && "sm:hidden"]}>All {tools.length} in {categories[id].name}</a>
+					)}
+				</div>
 			</div>
 		))}
-	</nav>
+	</section>
 </Base>
 
 <script>
-	import { finder } from "../finder";
-
-	const root = document.querySelector<HTMLElement>("[data-home]");
-	if (root) {
-		const wide = matchMedia("(min-width: 64rem)");
-		const items = [...root.querySelectorAll<HTMLElement>("[data-name]")];
-		const open = (item?: Element | null) => {
-			for (const el of items) el.toggleAttribute("data-open", el === item);
-		};
-
-		for (const item of items) {
-			const link = item.querySelector("a");
-			// Wide screens: pointing at a problem shows its example, a click opens the tool.
-			const preview = () => wide.matches && open(item);
-			link?.addEventListener("pointerenter", preview);
-			link?.addEventListener("focus", preview);
-			// Small screens: the first tap shows the example below the row, the next opens the tool.
-			link?.addEventListener("click", (event) => {
-				const typed = event.detail === 0;
-				if (wide.matches || typed || item.hasAttribute("data-open")) return;
-				if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-				event.preventDefault();
-				// Examples above stay open, so the row never moves from under the finger.
-				item.toggleAttribute("data-open", true);
-			});
-		}
-
-		finder(root, () => {
-			const searching = root.hasAttribute("data-searching");
-			open(searching && !wide.matches ? null : root.querySelector("[data-list] > li:not([hidden])"));
-		});
-	}
+	// Picking a problem swaps the example on the stage.
+	const root = document.querySelector<HTMLElement>("[data-problems]");
+	const show = () => {
+		const picked = root?.querySelector<HTMLInputElement>("[name=problem]:checked");
+		if (!picked) return;
+		for (const el of root?.querySelectorAll<HTMLElement>("[data-problem]") ?? [])
+			el.hidden = el.dataset.problem !== picked.value;
+	};
+	root?.addEventListener("change", show);
+	// Coming back to the page can restore an earlier choice.
+	addEventListener("pageshow", show);
 </script>

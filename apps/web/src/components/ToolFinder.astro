@@ -1,22 +1,33 @@
 ---
 import { getCollection } from "astro:content";
 import SearchBox from "./SearchBox.astro";
+import ToolIcon from "./ToolIcon.astro";
 
-// ponytail: every page carries the whole tool list (about 3 KB gzipped at 60 tools); fetch it on focus if that hurts
+interface Props {
+	label?: string;
+	/** The big one on the home page. */
+	large?: boolean;
+}
+
+const { label = "Find a tool", large = false } = Astro.props;
+// ponytail: every page carries the whole tool list (a few KB gzipped at 60 tools); fetch it on focus if that hurts
 const tools = await getCollection("tools");
 ---
 
-<div data-finder class="group relative ml-auto min-w-0 flex-1 md:max-w-[400px]">
-	<SearchBox label="Find a tool" />
+<div data-finder class="group relative z-10 min-w-0">
+	<SearchBox label={label} large={large} />
 	{/* tabindex keeps focus inside while a result is being pressed, so the list does not close first. */}
-	<div tabindex="-1" class="absolute top-13 right-0 z-10 hidden w-[calc(100vw-48px)] overflow-clip rounded-md border border-border bg-background shadow-[0_8px_24px_rgb(38_23_27/0.14)] outline-none md:w-full group-focus-within:group-data-searching:block">
-		<p role="status" class="px-4 pt-3 pb-1 text-base text-muted-foreground"></p>
+	<div tabindex="-1" class:list={["absolute top-full right-0 mt-2 card hidden overflow-clip p-2 text-left shadow-float outline-none group-focus-within:group-data-searching:block", large ? "w-full" : "w-[calc(100vw-32px)] md:w-96"]}>
+		<p role="status" class="px-3 pt-2 pb-1 text-sm text-muted-foreground"></p>
 		<ul data-list>
 			{tools.map(({ id, data }) => (
 				<li hidden data-name={data.heading} data-words={[data.problem, data.summary, data.title, ...data.seo.keywords].join(" ")}>
-					<a href={`/tools/${id}/`} class="block px-4 py-3 -outline-offset-3 hover:bg-secondary">
-						<span class="block leading-snug font-medium text-primary">{data.heading}</span>
-						<span class="block text-base leading-snug text-muted-foreground">{data.summary}</span>
+					<a href={`/tools/${id}/`} class="flex items-center gap-3 rounded-md p-3 -outline-offset-3 transition-colors duration-150 hover:bg-secondary">
+						<ToolIcon path={data.icon} />
+						<span class="min-w-0">
+							<span class="block leading-snug font-medium">{data.heading}</span>
+							<span class="block text-sm text-muted-foreground">{data.summary}</span>
+						</span>
 					</a>
 				</li>
 			))}

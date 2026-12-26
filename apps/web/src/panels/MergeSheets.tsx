@@ -29,6 +29,15 @@ export default function MergeSheets() {
 	const both = open.left && open.right;
 	const found = both && pair ? matches(orders, customers, pair) : 0;
 	const joined = found > 0;
+	// Values found in both chosen columns. Only these are marked green.
+	const right = pair && new Set(customers.rows.map((r) => norm(r[pair.right])));
+	const shared = new Set(
+		joined && pair
+			? orders.rows
+					.map((r) => norm(r[pair.left]))
+					.filter((key) => key && right?.has(key))
+			: [],
+	);
 	const auto = pair?.left === best?.left && pair?.right === best?.right;
 
 	const headline =
@@ -62,7 +71,7 @@ export default function MergeSheets() {
 			<SheetTable
 				sheet={sheets[side]}
 				picked={both ? (pair?.[side] ?? null) : null}
-				joined={joined}
+				shared={shared}
 				hot={hot}
 				onHot={setHot}
 				onPick={(col) => pick(side, col)}
@@ -83,7 +92,7 @@ export default function MergeSheets() {
 		);
 
 	return (
-		<div className="grid gap-10 max-md:gap-8">
+		<div className="grid gap-14 max-md:gap-10">
 			<section
 				aria-labelledby="files"
 				className="relative grid gap-x-6 md:grid-cols-[minmax(0,1.24fr)_minmax(0,1fr)]"
@@ -100,7 +109,7 @@ export default function MergeSheets() {
 						<span
 							key={`${pair?.left}-${pair?.right}`}
 							aria-hidden="true"
-							className="stitch-down absolute inset-y-0 left-2 border-l-3 border-dashed border-primary md:hidden"
+							className="join-down absolute inset-y-0 left-2 border-l-3 border-green md:hidden"
 						/>
 					)}
 					<div role="status">
@@ -145,10 +154,10 @@ export default function MergeSheets() {
 						</Button>
 					)}
 				</div>
-				{joined && <Stitch id={`${pair?.left}-${pair?.right}`} />}
+				{joined && <Join id={`${pair?.left}-${pair?.right}`} />}
 			</section>
 
-			<section className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[360px_minmax(0,1fr)]">
+			<section className="grid items-start gap-x-10 gap-y-8 lg:grid-cols-[320px_minmax(0,1fr)]">
 				<div>
 					<h2 className="mb-4">Which rows do you want?</h2>
 					<RadioGroup
@@ -182,6 +191,7 @@ export default function MergeSheets() {
 				<Result
 					pair={joined ? pair : null}
 					both={both}
+					shared={shared}
 					how={how}
 					hot={hot}
 					onHot={setHot}
@@ -223,11 +233,9 @@ function DropArea({
 				setOver(false);
 				take(event.dataTransfer.files);
 			}}
-			className={`grid min-h-44 place-content-center justify-items-center gap-3 rounded-md border-2 border-dashed border-primary p-6 text-center transition-[background-color] duration-150 md:min-h-66 ${over ? "bg-match" : "bg-secondary"}`}
+			className={`grid min-h-44 place-content-center justify-items-center gap-3 rounded-lg border-2 border-dashed p-6 text-center transition-colors duration-150 md:min-h-66 ${over ? "border-green bg-match" : "border-input bg-card"}`}
 		>
-			<h3 className="font-display text-[1.625rem] leading-tight font-semibold">
-				{over ? "Let go to add it" : label}
-			</h3>
+			<h3>{over ? "Let go to add it" : label}</h3>
 			<Button
 				id={id}
 				aria-label={`Choose ${label.toLowerCase()}`}
@@ -245,20 +253,20 @@ function DropArea({
 					event.target.value = "";
 				}}
 			/>
-			<p role="status" className="max-w-[36ch] text-muted-foreground">
+			<p role="status" className="max-w-[36ch] text-sm text-muted-foreground">
 				{note || "or drop it here, Excel or CSV"}
 			</p>
 		</div>
 	);
 }
 
-const cell = "h-10 border-b border-border px-3 whitespace-nowrap";
+const cell = "h-11 border-b border-border px-3 whitespace-nowrap";
 const scroller = "overflow-x-auto focus-visible:-outline-offset-3";
 
 function SheetTable({
 	sheet,
 	picked,
-	joined,
+	shared,
 	hot,
 	onHot,
 	onPick,
@@ -266,7 +274,7 @@ function SheetTable({
 }: {
 	sheet: Sheet;
 	picked: number | null;
-	joined: boolean;
+	shared: Set<string>;
 	hot: string | null;
 	onHot: (key: string | null) => void;
 	onPick: (col: number) => void;
@@ -275,12 +283,12 @@ function SheetTable({
 	return (
 		<div
 			data-sheet
-			className="appear flex min-w-0 flex-col overflow-clip rounded-md border border-border"
+			className="card appear flex min-w-0 flex-col overflow-clip shadow-card"
 		>
 			<div className="flex items-center gap-3 border-b border-border px-4 py-3">
 				<div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3">
-					<h3 className="font-medium">{sheet.file}</h3>
-					<span className="text-base text-muted-foreground">
+					<h3 className="text-lg">{sheet.file}</h3>
+					<span className="text-sm text-muted-foreground">
 						{sheet.rows.length} rows, sample
 					</span>
 				</div>
@@ -298,7 +306,7 @@ function SheetTable({
 				tabIndex={0}
 				className={scroller}
 			>
-				<table className="w-full text-base tabular-nums">
+				<table className="w-full text-sm tabular-nums">
 					<thead>
 						<tr>
 							{sheet.cols.map((col, i) => (
@@ -323,7 +331,8 @@ function SheetTable({
 					<tbody onPointerLeave={() => onHot(null)}>
 						{sheet.rows.map((row) => {
 							const key = picked === null ? null : norm(row[picked]);
-							const lit = joined && key !== null && key === hot;
+							const match = key !== null && shared.has(key);
+							const lit = match && key === hot;
 							return (
 								<tr
 									key={row[0]}
@@ -333,7 +342,7 @@ function SheetTable({
 									{row.map((value, i) => (
 										<td
 											key={sheet.cols[i]}
-											className={`${cell} transition-colors duration-200 ${isAmount(sheet.cols[i]) ? "text-right" : ""} ${picked === i && joined ? (lit ? "bg-match-strong" : "bg-match") : ""}`}
+											className={`${cell} transition-colors duration-200 ${isAmount(sheet.cols[i]) ? "text-right" : ""} ${picked === i && match ? (lit ? "bg-match-strong" : "bg-match") : ""}`}
 										>
 											{value}
 										</td>
@@ -351,6 +360,7 @@ function SheetTable({
 function Result({
 	pair,
 	both,
+	shared,
 	how,
 	hot,
 	onHot,
@@ -359,6 +369,7 @@ function Result({
 }: {
 	pair: { left: number; right: number } | null;
 	both: boolean;
+	shared: Set<string>;
 	how: How;
 	hot: string | null;
 	onHot: (key: string | null) => void;
@@ -369,7 +380,7 @@ function Result({
 	const merged = pair && merge(orders, customers, pair, how);
 	const gaps = merged?.rows.filter((row) => row.cells.includes(null)).length;
 	return (
-		<div className="min-w-0 rounded-b-md border border-t-6 border-border border-t-primary">
+		<div className="card min-w-0 overflow-clip shadow-card">
 			<div className="flex flex-wrap items-center gap-x-6 gap-y-3 p-5 pb-4">
 				<div className="flex-1">
 					<h2>Your merged sheet</h2>
@@ -391,7 +402,7 @@ function Result({
 						tabIndex={0}
 						className={scroller}
 					>
-						<table className="w-full text-base tabular-nums">
+						<table className="w-full text-sm tabular-nums">
 							<thead>
 								<tr>
 									{merged.cols.map((col, i) => (
@@ -399,7 +410,7 @@ function Result({
 											// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and both files can share a name
 											key={`${i < split}-${col}`}
 											scope="col"
-											className={`h-10 border-b-2 border-primary px-3 font-medium whitespace-nowrap ${isAmount(col) ? "text-right" : "text-left"} ${i >= split ? "bg-secondary" : ""} ${i === split ? "second-file" : ""}`}
+											className={`h-11 border-y border-border px-3 font-medium whitespace-nowrap ${isAmount(col) ? "text-right" : "text-left"} ${i >= split ? "bg-secondary" : ""}`}
 										>
 											{col}
 										</th>
@@ -408,7 +419,8 @@ function Result({
 							</thead>
 							<tbody onPointerLeave={() => onHot(null)}>
 								{merged.rows.map((row) => {
-									const lit = row.key === hot;
+									const match = shared.has(row.key);
+									const lit = match && row.key === hot;
 									return (
 										<tr
 											key={`${pair.left}-${pair.right}-${row.id}`}
@@ -419,7 +431,7 @@ function Result({
 												<td
 													// biome-ignore lint/suspicious/noArrayIndexKey: columns never reorder, and both files can share a name
 													key={`${i < split}-${merged.cols[i]}`}
-													className={`${cell} transition-colors duration-200 ${isAmount(merged.cols[i]) ? "text-right" : ""} ${i === pair.left ? (lit ? "bg-match-strong" : "bg-match") : i >= split ? "bg-secondary" : ""} ${i === split ? "second-file" : ""} ${value === null ? "text-muted-foreground" : ""}`}
+													className={`${cell} transition-colors duration-200 ${isAmount(merged.cols[i]) ? "text-right" : ""} ${i === pair.left && match ? (lit ? "bg-match-strong" : "bg-match") : i >= split ? "bg-secondary" : ""} ${value === null ? "text-muted-foreground" : ""}`}
 												>
 													{value ?? "blank"}
 												</td>
@@ -432,14 +444,14 @@ function Result({
 					</section>
 					<p
 						role="status"
-						className="border-t border-border px-5 pt-3 pb-4 text-base text-muted-foreground"
+						className="border-t border-border px-5 pt-3 pb-4 text-sm text-muted-foreground"
 					>
 						{saved ? (
 							"This is sample data, so there’s nothing to save yet."
 						) : (
 							<>
 								<span className="lg:hidden">Scroll sideways to see more. </span>
-								Columns after the double red line came from {customers.name}.
+								Grey columns came from {customers.name}.
 							</>
 						)}
 					</p>
@@ -455,8 +467,8 @@ function Result({
 	);
 }
 
-/** The binding thread: joins the two chosen columns under the sheets, and draws itself when they match. */
-function Stitch({ id }: { id: string }) {
+/** The green line that joins the two chosen columns under the sheets, and draws itself when they match. */
+function Join({ id }: { id: string }) {
 	const svg = useRef<SVGSVGElement>(null);
 	const [line, setLine] = useState<{ d: string; ends: number[][] } | null>(
 		null,
@@ -509,27 +521,17 @@ function Stitch({ id }: { id: string }) {
 		<svg
 			ref={svg}
 			aria-hidden="true"
-			className="pointer-events-none absolute inset-0 size-full overflow-visible text-primary max-md:hidden"
+			className="pointer-events-none absolute inset-0 size-full overflow-visible text-green max-md:hidden"
 		>
 			{line && (
 				<g key={id}>
-					<mask
-						id="thread"
-						maskUnits="userSpaceOnUse"
-						x="0"
-						y="0"
-						width="100%"
-						height="200%"
-					>
-						<path d={line.d} pathLength={1} className="stitch-draw" />
-					</mask>
 					<path
 						d={line.d}
-						mask="url(#thread)"
+						pathLength={1}
 						fill="none"
 						stroke="currentColor"
 						strokeWidth={3}
-						strokeDasharray="9 7"
+						className="join-draw"
 					/>
 					{line.ends.map(([x, y], i) => (
 						<circle
@@ -538,7 +540,7 @@ function Stitch({ id }: { id: string }) {
 							cy={y}
 							r={5}
 							fill="currentColor"
-							className={i === 0 ? "" : "stitch-end"}
+							className={i === 0 ? "" : "join-end"}
 						/>
 					))}
 				</g>
@@ -550,13 +552,16 @@ function Stitch({ id }: { id: string }) {
 /** Small picture of which rows are kept: "10" is a row with a blank second half. */
 function Rows({ picture }: { picture: string[] }) {
 	return (
-		<span aria-hidden="true" className="grid w-13 grid-cols-2 gap-0.75">
+		<span
+			aria-hidden="true"
+			className="grid w-13 grid-cols-2 gap-0.75 text-green"
+		>
 			{picture.flatMap((row, y) =>
 				[...row].map((full, x) => (
 					<span
 						// biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing
 						key={`${y}-${x}`}
-						className={`h-1.75 ${full === "1" ? "bg-primary" : "border border-dashed border-primary"}`}
+						className={`h-1.75 rounded-xs ${full === "1" ? "bg-green" : "border border-dashed border-green"}`}
 					/>
 				)),
 			)}

@@ -1,36 +1,62 @@
 ---
 interface Props {
+	/** Keeps this example's Before/After switch apart from the others on the page. */
+	id: string;
 	before: string[][];
 	after: string[][];
 }
 
-const { before, after } = Astro.props;
+const { id, before, after } = Astro.props;
 const values = (table: string[][]) => new Set(table.slice(1).flat());
-// Yellow marks what the tool added or changed; a line goes through what it removed.
+// Both tables get the same number of columns, so nothing jumps sideways during the wipe.
+const width = Math.max(before[0].length, after[0].length);
+const pad = (table: string[][]) =>
+	table.map((row) => [...row, ...Array(width - row.length).fill("")]);
+// Green marks what the tool added or changed; a line goes through what it removed.
 const tables = [
 	{
 		caption: "Before",
-		table: before,
+		table: pad(before),
 		other: values(after),
 		mark: "text-muted-foreground line-through",
+		layer: "",
 	},
-	{ caption: "After", table: after, other: values(before), mark: "bg-match" },
+	{
+		caption: "After",
+		table: pad(after),
+		other: values(before),
+		mark: "bg-match font-medium",
+		layer: "wipe-after",
+	},
 ];
 ---
 
-{tables.map(({ caption, table: [head = [], ...rows], other, mark }, i) => (
-	<>
-		{i === 1 && <div class="stitch-down ml-6 h-4 border-l-3 border-dashed border-primary lg:h-7" aria-hidden="true"></div>}
-		<table class="w-full border-collapse bg-background text-base tabular-nums">
-			<caption class="pb-1 text-left text-muted-foreground">{caption}</caption>
-			<thead>
-				<tr>{head.map((cell) => <th scope="col" class="h-9.5 border border-border px-2 py-1.5 text-left leading-snug font-medium lg:px-3">{cell}</th>)}</tr>
-			</thead>
-			<tbody>
-				{rows.map((row) => (
-					<tr>{row.map((cell, c) => <td class:list={["h-9.5 border border-border px-2 py-1.5 leading-snug lg:px-3", c === 0 && row.length > 1 && "whitespace-nowrap", !other.has(cell) && mark]}>{cell}</td>)}</tr>
-				))}
-			</tbody>
-		</table>
-	</>
-))}
+<div class="wipe grid min-w-0 content-start gap-3">
+	<fieldset class="flex justify-self-start rounded-md bg-secondary p-1">
+		<legend class="sr-only">Show the sheet before or after</legend>
+		{["before", "after"].map((value) => (
+			<label class="relative flex min-h-11 cursor-pointer items-center rounded-sm px-5 text-sm font-medium text-muted-foreground capitalize transition-colors duration-150 hover:text-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-card has-focus-visible:outline-3 has-focus-visible:outline-ring">
+				<input type="radio" name={`show-${id}`} value={value} checked={value === "after"} class="absolute inset-0 cursor-pointer appearance-none outline-none" />
+				{value}
+			</label>
+		))}
+	</fieldset>
+	<div class="relative grid min-w-0 overflow-clip rounded-md border border-border bg-card">
+		{tables.map(({ caption, table: [head, ...rows], other, mark, layer }) => (
+			<div class:list={["min-w-0 bg-card [grid-area:1/1]", layer]}>
+				<table class="h-full w-full table-fixed border-collapse text-sm tabular-nums">
+					<caption class="sr-only">{caption}</caption>
+					<thead>
+						<tr class="bg-background">{head.map((cell) => cell ? <th scope="col" class="h-12 border-b border-border px-2 py-1.5 text-left leading-snug font-medium text-muted-foreground not-first:border-l md:px-4">{cell}</th> : <td class="border-b border-l border-border"></td>)}</tr>
+					</thead>
+					<tbody>
+						{rows.map((row) => (
+							<tr class="not-last:border-b not-last:border-border">{row.map((cell) => <td class:list={["h-15 border-border px-2 py-1.5 leading-snug not-first:border-l first:whitespace-nowrap md:h-13 md:px-4", cell && !other.has(cell) && mark]}>{cell}</td>)}</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		))}
+		<div class="wipe-line pointer-events-none absolute inset-y-0 left-0" aria-hidden="true"></div>
+	</div>
+</div>

@@ -25,4 +25,10 @@ test("no match is an empty list, no useful word is null", () => {
 	assert.deepEqual(find("wedding cards", tools), []);
 	assert.equal(find("  my ", tools), null);
 	assert.equal(find("", tools), null);
+	assert.equal(find("what", tools), null);
+});
+
+test("results stay while a word that starts like a filler word is typed", () => {
+	for (const typed of ["m", "me", "mer", "merge"])
+		assert.equal(first(typed), "Merge two sheets");
 });

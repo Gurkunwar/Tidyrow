@@ -32,6 +32,8 @@ const tools = defineCollection({
 		/** For lists and search: the problem in the visitor's words, and one plain line. */
 		problem: z.string().min(1),
 		summary: z.string().min(1).max(60),
+		/** SVG path data on a 24px grid, drawn with a 2px line. */
+		icon: z.string().min(1),
 		example: z.object({ before: example, after: example }).optional(),
 		category: z.enum(categoryIds),
 		steps: z.array(z.looseObject({ op: z.string() })).min(1),

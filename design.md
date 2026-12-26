@@ -1,61 +1,92 @@
 # Unscuff design
 
-Approved 25 Dec 2026. Every page follows this. The values live in `apps/web/src/styles/global.css`;
-if the two disagree, the CSS is right and this file needs a fix.
+Redesigned 26 Dec 2026 as a modern web app (it replaced the red account-book look). Every page follows
+this. The values live in `apps/web/src/styles/global.css`; if the two disagree, the CSS is right and
+this file needs a fix.
 
-**Idea:** an open account book. Red cloth cover on the left, white thread, white pages.
-**Feel:** seamless, fast, intriguing and smooth to use, not only good to look at.
+**Idea:** a clean sheet. Grey canvas, white cards, and one bright green stage where a messy table is
+wiped clean.
+**Feel:** seamless, fast, intriguing and smooth to use, not only good to look at. If a screen starts to
+look old or decorated, take things away.
 
 ## Colours
 
-| Token                             | Value                 | Use                                                |
-| --------------------------------- | --------------------- | -------------------------------------------------- |
-| `primary`                         | `#97182f`             | Cover, buttons, links, tool names, the current tab |
-| `cloth-deep` / `fold`             | `#7a1024` / `#5c0a1a` | Button hover / pressed, shading on the cover       |
-| `background`                      | `#fff`                | Pages                                              |
-| `secondary`                       | `#fbf1f3`             | Hover, the chosen row, example panel, drop areas   |
-| `match` / `match-strong`          | `#fff0bd` / `#ffdc75` | A matching or changed cell / the one pointed at    |
-| `foreground` / `muted-foreground` | `#26171b` / `#67545a` | Text / second line of text                         |
-| `border`                          | `#e3d7da`             | Lines between rows and around tables               |
+| Token                    | Value                 | Use                                                    |
+| ------------------------ | --------------------- | ------------------------------------------------------ |
+| `background`             | `#f4f5f3`             | The page                                               |
+| `card`                   | `#fff`                | Cards, tables, inputs                                  |
+| `primary` / `press`      | `#101512` / `#2c352f` | Buttons, the chosen tab, pill or column / button hover |
+| `stage`                  | `#3ddc84`             | The home page stage and the wipe line and the logo     |
+| `green`                  | `#08773f`             | Icons, the join line, the privacy line                 |
+| `match` / `match-strong` | `#d6f8e3` / `#97eab7` | A matching or changed cell / the one pointed at        |
+| `secondary`              | `#eceeea`             | Hover, columns from the second file                    |
+| `muted-foreground`       | `#58605b`             | Second line of text                                    |
+| `border` / `input`       | `#dfe2dd` / `#7c857f` | Quiet lines / edges of things you can press            |
 
-Red acts. Yellow only marks data. A double red line shows where the second file begins.
+Black is anything you press. Green marks data that matched or changed, so a value without a match is
+never green.
+
+## Logo
+
+The owner's logo shapes in the site's colours, in `apps/web/public`: `logo.svg` (header, 30px tall),
+`favicon.svg` (browser tab) and `apple-touch-icon.png` (phone home screen). The U is `primary`, or white on
+the black icon. The two pieces snapping into place are `stage` green.
+
+## Shared pieces
+
+Defined once in `global.css`; pages never write these by hand.
+
+| Name                  | Use                                                         |
+| --------------------- | ----------------------------------------------------------- |
+| `.btn`                | The main action, as a link or a button                      |
+| `.btn` `.btn-outline` | A second action                                             |
+| `.card`               | Any white box                                               |
+| `.pill`               | One choice in a row: a link to the current page, or a radio |
+| `.lead`               | The line under a page heading                               |
+
+`design.test.mjs` fails if a page has its own colour, text size, corner, button or card, or skips the shared
+layout.
 
 ## Type
 
-Self-hosted, Latin files only.
+Figtree, one self-hosted variable file (19 KB for every weight, plus 9 KB when ₹ is on the page).
+Weights 400, 500 and 600 only.
 
-| Role                           | Font          | Size                           |
-| ------------------------------ | ------------- | ------------------------------ |
-| Page heading                   | Khand 600     | 48 to 76px, line height 0.92   |
-| Section heading                | Khand 600     | 28px, 32px from 768px wide     |
-| Category name on the home page | Khand 600     | 26px                           |
-| Lead line                      | Hind 400      | 20px                           |
-| Body, tool names               | Hind 400, 500 | 18px                           |
-| Tables, second lines           | Hind 400      | 16px, the smallest size we use |
+| Role                 | Size                                       |
+| -------------------- | ------------------------------------------ |
+| Home heading         | 38px on phones, up to 72px, tracking -3.5% |
+| Page heading         | 38px on phones, up to 56px                 |
+| Section heading      | 24px, 28px from 768px wide                 |
+| Lead line            | 18px, 20px on the home page                |
+| Body, tool names     | 17px                                       |
+| Tables, second lines | 15px, the smallest size we use             |
 
 ## Spacing and shape
 
-- Steps of 4px. Sections 32px apart on phones, 40px from 768px wide.
-- Cover 16px wide on phones, 64px from 768px. Content up to 1216px, side padding 16px or 40px.
-- Corner radius 8px everywhere. The current category tab is square on the side that meets the cover.
-- Anything you can press is at least 44px tall; main buttons 52px; home search 60px.
-- Focus ring: 3px `foreground`, 3px away.
+- Steps of 4px. Sections 40px apart on phones, 56px from 768px wide.
+- Content up to 1200px wide, side padding 16px or 32px.
+- Corners: 12px for controls, 20px for cards, 28px for the stage, full for pills.
+- Cards have a thin border. Only the card on the stage and the search results float on a shadow.
+- Anything you can press is at least 44px tall; main buttons 52px; home search 64px.
+- Focus ring: 3px `primary`, 3px away.
 
 ## Motion
 
-- Hover 150ms, things that appear 240ms, the stitch 400 to 600ms. Nothing loops.
-- The dashed stitch is the signature: it joins two matching columns, or before to after.
-- A row never moves from under the pointer or finger.
+- Hover 150ms, things that appear 240ms, the join line 600ms, the wipe 600 to 900ms. Nothing loops.
+- The wipe is the signature: a green line crosses the table and leaves the clean version behind it.
+- A control never moves from under the pointer or finger.
 - All of it is off when the visitor asks for reduced motion.
 
 ## Rules that keep it tidy as tools are added
 
 1. Search is on every page and understands everyday words. It shows at most 5 results.
-2. The home page starts from problems: at most 5, each with a small before and after.
-3. The home page lists at most 5 tools per category, then "All N in …". It stays about the same length.
+2. The home page shows at most 5 problems as pills. Picking one swaps the before and after on the stage.
+   With one problem there are no pills.
+3. The home page lists at most 4 tools per category (2 on phones), then "All N in …".
 4. A category page splits into named groups once it has more than 10 tools (not built yet).
-5. A tool gets a name and one plain line of up to 60 characters. Only live tools are listed.
+5. A tool gets an icon, a name and one plain line of up to 60 characters. Only live tools are listed.
 6. A tool page suggests up to 3 related tools.
+7. Categories are in the header from 1024px wide. On smaller screens they are pills on the category page.
 
 ## Categories
 

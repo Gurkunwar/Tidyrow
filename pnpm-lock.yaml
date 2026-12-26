@@ -175,10 +175,7 @@ importers:
       '@astrojs/react':
         specifier: ^7.1.11
         version: 7.1.11(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(astro@7.5.3(jiti@2.7.0)(yaml@2.9.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.5(jiti@2.7.0)(yaml@2.9.1))
-      '@fontsource/hind':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource/khand':
+      '@fontsource-variable/figtree':
         specifier: ^5.3.1
         version: 5.3.1
       astro:
@@ -551,11 +548,8 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@fontsource/hind@5.3.1':
-    resolution: {integrity: sha512-aAWibCWewkR3/GI22BNng3GEnulYFps2vLLtQcxcoxWeZRDa9fAVbPAdxWKaxBxW4jf0g5G2XX4lr27Q8enJ2w==}
-
-  '@fontsource/khand@5.3.1':
-    resolution: {integrity: sha512-NVaFyplfUm/ENFTifAnA9u10RGtLbaVycvIuqpbjiW2jD8w/yCwP6wv/mTobWMAv1De8Ivbov98ktcrR2jl1VQ==}
+  '@fontsource-variable/figtree@5.3.1':
+    resolution: {integrity: sha512-TIXA8zIYPrUg5Vk3dNvKxRcQdUxx8rXs4UWPg6/YCb1C5WhxQjsVc9KUMRAtyjiD1+Q7MZi13/34AbGTJWkiLw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2404,9 +2398,7 @@ snapshots:
     dependencies:
       tslib: 2.9.1
 
-  '@fontsource/hind@5.3.1': {}
-
-  '@fontsource/khand@5.3.1': {}
+  '@fontsource-variable/figtree@5.3.1': {}
 
   '@img/colour@1.1.0':
     optional: true

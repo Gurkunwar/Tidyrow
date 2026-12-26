@@ -124,7 +124,7 @@ export function RadioGroup({
 			<legend
 				className={
 					showLabel
-						? "mb-2 px-0.5 text-[13px] font-medium text-foreground"
+						? "mb-2 px-0.5 text-sm font-medium text-foreground"
 						: "sr-only"
 				}
 			>
@@ -137,7 +137,7 @@ export function RadioGroup({
 				{cards && (
 					<span
 						aria-hidden="true"
-						className="pointer-events-none absolute left-0 top-0 z-10 rounded-md shadow-[inset_0_0_0_2px_var(--primary)]"
+						className="pointer-events-none absolute left-0 top-0 z-10 rounded-lg shadow-[inset_0_0_0_2px_var(--primary)]"
 						style={{
 							transform: `translate3d(${mark?.x ?? 0}px, ${mark?.y ?? 0}px, 0)`,
 							width: mark?.w ?? 0,
@@ -159,7 +159,7 @@ export function RadioGroup({
 							data-radio={option.value}
 							className={`group/radio relative flex has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ring select-none items-center gap-3 ${off ? "cursor-default opacity-50" : "cursor-pointer"} ${
 								cards
-									? `rounded-md px-4 py-3 shadow-[inset_0_0_0_1px_var(--border)] transition-[background-color] duration-200 ${on ? "bg-accent" : "bg-background hover:bg-accent/60"}`
+									? `rounded-lg px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--border)] transition-[background-color] duration-200 ${on ? "bg-card" : "bg-card hover:bg-accent/60"}`
 									: ""
 							}`}
 						>
@@ -199,13 +199,13 @@ export function RadioGroup({
 									{option.label}
 								</span>
 								{option.description && (
-									<span className="text-base leading-snug text-balance text-muted-foreground">
+									<span className="text-sm leading-snug text-balance text-muted-foreground">
 										{option.description}
 									</span>
 								)}
 							</span>
 							{option.aside && (
-								<span className="shrink-0 text-[13px] tabular-nums text-foreground">
+								<span className="shrink-0 text-sm tabular-nums text-foreground">
 									{option.aside}
 								</span>
 							)}
